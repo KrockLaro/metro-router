@@ -1,59 +1,29 @@
-"""Ежедневное обновление расписаний по ротации дней недели.
-
-Скрипт сам определяет сегодняшний день недели и фетчит только те
-направления, что запланированы на этот день (см. WEEKLY_ROTATION
-в app/schedule/directions.py):
-
-    Пн — Савёловское + Белорусское (и Шереметьево)
-    Вт — Курское + Рижское
-    Ср — Ленинградское + Казанское
-    Чт — Горьковское + Киевское
-    Пт — Ярославское + Павелецкое
-    Сб — БМО
-    Вс — МЦК
-
-Направления без станций (ещё не реализованы) пропускаются без ошибки.
-
-Запуск:
-    cd backend
-    python -m scripts.daily_refresh
-
-Использование из Task Scheduler — см. scripts/refresh.bat.
-"""
+"""Ежедневное обновление расписаний по ротации дней недели."""
 from __future__ import annotations
 
 import asyncio
 import logging
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, date, time
 from pathlib import Path
 
+import httpx
 from dotenv import load_dotenv
 load_dotenv()
 
-from app.db.pool import init_pool, close_pool
+from app.db.pool import init_pool, close_pool, get_pool
 from app.schedule.directions import DIRECTIONS, WEEKLY_ROTATION
 from app.schedule.worker import fetch_one_station_multi_day, coverage_dates
 from app.schedule.yandex_client import QuotaExceeded
 from app.schedule.repository import MSK
 
+QUOTA_SOFT_LIMIT = 450
+DAILY_LIMIT = 500
 
-# ─── Настройки ────────────────────────────────────────────
-
-# Оставляем немного квоты «на запас» — для ручных тестов через API
-# в течение дня. Если после фетча осталось меньше — не запускаем
-# следующее направление.
-QUOTA_SOFT_LIMIT = 450       # не начинать новое направление, если использовано ≥ этого
-DAILY_LIMIT = 500            # жёсткий лимит Яндекса (для справки)
-
-# Папка для логов
 LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 LOG_FILE = LOG_DIR / "daily_refresh.log"
-
-
-# ─── Логирование ──────────────────────────────────────────
 
 _fmt = "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
 logging.basicConfig(
@@ -63,16 +33,12 @@ logging.basicConfig(
         logging.StreamHandler(sys.stdout),
         logging.FileHandler(LOG_FILE, encoding="utf-8"),
     ],
-    force=True,   # ← сбрасывает handlers, которые могли появиться при импорте worker
+    force=True,
 )
 log = logging.getLogger("daily_refresh")
 
 
-# ─── Квота ────────────────────────────────────────────────
-
 async def _current_usage() -> int:
-    """Сколько запросов к Яндексу сделано сегодня (по нашей таблице api_usage)."""
-    from app.db.pool import get_pool
     pool = get_pool()
     async with pool.acquire() as conn:
         used = await conn.fetchval(
@@ -82,14 +48,7 @@ async def _current_usage() -> int:
     return used
 
 
-# ─── Основная логика ──────────────────────────────────────
-
 async def refresh_direction(direction_id: str) -> int:
-    """Фетчит все станции одного направления. Возвращает total рейсов.
-
-    Если у направления нет станций (ещё не реализовано) — возвращает 0
-    без ошибки.
-    """
     d = DIRECTIONS.get(direction_id)
     if not d:
         log.warning("Неизвестное направление: %s — пропускаю", direction_id)
@@ -97,48 +56,27 @@ async def refresh_direction(direction_id: str) -> int:
 
     stations = d.get("stations") or []
     if not stations:
-        log.info(
-            "Направление '%s' (%s): станции ещё не заданы — пропускаю",
-            d.get("name", direction_id),
-            direction_id,
-        )
+        log.info("Направление '%s' (%s): станции ещё не заданы — пропускаю", d.get("name", direction_id), direction_id)
         return 0
 
-    # Мягкий лимит: если уже много запросов, не начинаем новое направление
     used = await _current_usage()
     if used >= QUOTA_SOFT_LIMIT:
-        log.warning(
-            "Использовано %d/%d запросов — пропускаю '%s' до завтра",
-            used, DAILY_LIMIT, direction_id,
-        )
+        log.warning("Использовано %d/%d запросов — пропускаю '%s' до завтра", used, DAILY_LIMIT, direction_id)
         return 0
 
     on_dates = coverage_dates()
-    log.info(
-        "Направление '%s' (%s): %d станций, дни %s",
-        d.get("name", direction_id),
-        direction_id,
-        len(stations),
-        [dt.isoformat() for dt in on_dates],
-    )
+    log.info("Направление '%s' (%s): %d станций, дни %s", d.get("name", direction_id), direction_id, len(stations), [dt.isoformat() for dt in on_dates])
 
     total = 0
     for sid in stations:
-        # Проверяем квоту каждые несколько станций, чтобы вовремя остановиться
         if total % 10 == 0:
             used = await _current_usage()
             if used >= DAILY_LIMIT:
-                log.error("Квота исчерпана (%d/%d) — прерываю '%s'",
-                          used, DAILY_LIMIT, direction_id)
+                log.error("Квота исчерпана (%d/%d) — прерываю '%s'", used, DAILY_LIMIT, direction_id)
                 raise QuotaExceeded(f"Daily limit reached ({used}/{DAILY_LIMIT})")
 
         try:
-            total += await fetch_one_station_multi_day(
-                ctx=None,
-                station_id=sid,
-                line_id=d["line_id"],
-                on_dates=on_dates,
-            )
+            total += await fetch_one_station_multi_day(ctx=None, station_id=sid, line_id=d["line_id"], on_dates=on_dates)
         except QuotaExceeded:
             raise
         except Exception:
@@ -148,20 +86,67 @@ async def refresh_direction(direction_id: str) -> int:
     return total
 
 
+async def upload_to_cloud() -> None:
+    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady."""
+    log.info("=" * 70)
+    log.info("Начинаю выгрузку данных в облако Cloady...")
+    
+    pool = get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("SELECT * FROM schedules")
+        
+    if not rows:
+        log.warning("Нет данных в таблице schedules для отправки.")
+        return
+
+    # Функция для безопасного экранирования строк в SQL
+    def esc(val):
+        if val is None: return "NULL"
+        if isinstance(val, str): return "'" + val.replace("'", "''") + "'"
+        if isinstance(val, (datetime, date)): return f"'{val.isoformat()}'"
+        if isinstance(val, time): return f"'{val.isoformat()}'"
+        return str(val)
+
+    # Формируем SQL дамп (сначала очищаем, потом вставляем)
+    sql_statements = ["TRUNCATE TABLE schedules CASCADE;"]
+    
+    # Получаем названия колонок
+    columns = rows[0].keys()
+    cols_str = ", ".join(columns)
+    
+    for row in rows:
+        vals = ", ".join(esc(v) for v in row.values())
+        sql_statements.append(f"INSERT INTO schedules ({cols_str}) VALUES ({vals});")
+        
+    sql_dump = "\n".join(sql_statements)
+    log.info(f"Сформирован SQL-дамп на {len(rows)} строк. Отправка на сервер...")
+
+    # Адрес вашего Cloady и токен
+    url = os.getenv("CLOUD_SYNC_URL", "https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db")
+    token = os.getenv("SYNC_TOKEN", "super_secret_password_123")
+
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.post(
+                url, 
+                json={"sql_dump": sql_dump}, 
+                headers={"x-sync-token": token}, 
+                timeout=180.0  # Ждем до 3 минут, если база большая
+            )
+            resp.raise_for_status()
+            log.info("✅ Данные успешно отправлены в облако Cloady!")
+        except Exception as e:
+            log.error(f"❌ Ошибка отправки в облако: {e}")
+
+
 async def main() -> None:
     started = datetime.now(MSK)
-    weekday = started.weekday()          # 0 = Пн, 6 = Вс
-    weekday_name = [
-        "Понедельник", "Вторник", "Среда", "Четверг",
-        "Пятница", "Суббота", "Воскресенье",
-    ][weekday]
+    weekday = started.weekday()
+    weekday_name = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][weekday]
     directions = WEEKLY_ROTATION.get(weekday, [])
 
     log.info("=" * 70)
-    log.info(
-        "Daily refresh запущен: %s МСК, %s",
-        started.strftime("%Y-%m-%d %H:%M"), weekday_name,
-    )
+    log.info("Daily refresh запущен: %s МСК, %s", started.strftime("%Y-%m-%d %H:%M"), weekday_name)
     log.info("По ротации сегодня: %s", directions or "(пусто)")
 
     if not directions:
@@ -184,10 +169,7 @@ async def main() -> None:
             used = await _current_usage()
             if used >= QUOTA_SOFT_LIMIT:
                 skipped.append(direction_id)
-                log.warning(
-                    "Квота на пределе (%d/%d) — '%s' переносится",
-                    used, DAILY_LIMIT, direction_id,
-                )
+                log.warning("Квота на пределе (%d/%d) — '%s' переносится", used, DAILY_LIMIT, direction_id)
                 continue
 
             try:
@@ -205,20 +187,17 @@ async def main() -> None:
                 log.exception("Упало направление %s", direction_id)
 
         used_end = await _current_usage()
+        
+        # --- ВЫЗЫВАЕМ ОТПРАВКУ В ОБЛАКО ПОСЛЕ УСПЕШНОГО ПАРСИНГА ---
+        await upload_to_cloud()
+        
     finally:
         await close_pool()
 
     finished = datetime.now(MSK)
     duration = (finished - started).total_seconds()
-    log.info(
-        "Daily refresh завершён: %s МСК, %.1f сек, всего %d рейсов, "
-        "квота %d/%d",
-        finished.strftime("%Y-%m-%d %H:%M"),
-        duration,
-        grand_total,
-        used_end,
-        DAILY_LIMIT,
-    )
+    log.info("Daily refresh завершён: %s МСК, %.1f сек, всего %d рейсов, квота %d/%d", finished.strftime("%Y-%m-%d %H:%M"), duration, grand_total, used_end, DAILY_LIMIT)
+    
     if skipped:
         log.info("Пропущено: %s", ", ".join(skipped))
     if failed:

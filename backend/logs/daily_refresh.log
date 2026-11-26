@@ -13237,3 +13237,373 @@ app.schedule.yandex_client.YandexHTTPError: Yandex Rasp вернул HTTP 404 д
 2026-11-13 09:33:36,208 | INFO    | app.schedule.worker | Сохранено 20 рейсов для uzunovo (по 3 дням)
 2026-11-13 09:33:36,208 | INFO    | daily_refresh | Направление 'paveletskoye': всего 4560 рейсов
 2026-11-13 09:33:36,212 | INFO    | daily_refresh | Daily refresh завершён: 2026-11-13 09:33 МСК, 268.5 сек, всего 16305 рейсов, квота 333/500
+2026-11-24 17:52:09,392 | INFO    | daily_refresh | ======================================================================
+2026-11-24 17:52:09,393 | INFO    | daily_refresh | Daily refresh запущен: 2026-11-24 17:52 МСК, Вторник
+2026-11-24 17:52:09,394 | INFO    | daily_refresh | По ротации сегодня: ['kurskoye', 'rizhskoye']
+2026-11-24 17:54:01,637 | INFO    | daily_refresh | ======================================================================
+2026-11-24 17:54:01,637 | INFO    | daily_refresh | Daily refresh запущен: 2026-11-24 17:54 МСК, Вторник
+2026-11-24 17:54:01,637 | INFO    | daily_refresh | По ротации сегодня: ['kurskoye', 'rizhskoye']
+2026-11-24 18:16:17,426 | INFO    | daily_refresh | ======================================================================
+2026-11-24 18:16:17,426 | INFO    | daily_refresh | Daily refresh запущен: 2026-11-24 18:16 МСК, Вторник
+2026-11-24 18:16:17,427 | INFO    | daily_refresh | По ротации сегодня: ['kurskoye', 'rizhskoye']
+2026-11-24 18:16:17,695 | INFO    | daily_refresh | Направление 'Курское' (kurskoye): 51 станций, дни ['2026-11-28', '2026-11-29', '2026-11-30']
+2026-11-24 18:16:19,787 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=1/500
+2026-11-24 18:16:21,836 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=2/500
+2026-11-24 18:16:23,847 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=3/500
+2026-11-24 18:16:23,930 | INFO    | app.schedule.worker | Сохранено 775 рейсов для m_kursk (по 3 дням)
+2026-11-24 18:16:25,383 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=4/500
+2026-11-24 18:16:26,519 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=5/500
+2026-11-24 18:16:27,753 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=6/500
+2026-11-24 18:16:27,782 | INFO    | app.schedule.worker | Сохранено 397 рейсов для moskva_tovarnaya (по 3 дням)
+2026-11-24 18:16:28,964 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=7/500
+2026-11-24 18:16:29,994 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=8/500
+2026-11-24 18:16:31,079 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=9/500
+2026-11-24 18:16:31,100 | INFO    | app.schedule.worker | Сохранено 340 рейсов для kalitniki (по 3 дням)
+2026-11-24 18:16:32,514 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=10/500
+2026-11-24 18:16:33,706 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=11/500
+2026-11-24 18:16:34,946 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=12/500
+2026-11-24 18:16:34,967 | INFO    | app.schedule.worker | Сохранено 354 рейсов для novokhokhlovskaya (по 3 дням)
+2026-11-24 18:16:36,138 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=13/500
+2026-11-24 18:16:37,204 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=14/500
+2026-11-24 18:16:38,173 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=15/500
+2026-11-24 18:16:38,196 | INFO    | app.schedule.worker | Сохранено 353 рейсов для tekstilshchiki (по 3 дням)
+2026-11-24 18:16:39,443 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=16/500
+2026-11-24 18:16:40,735 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=17/500
+2026-11-24 18:16:41,995 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=18/500
+2026-11-24 18:16:42,017 | INFO    | app.schedule.worker | Сохранено 354 рейсов для pechatniki (по 3 дням)
+2026-11-24 18:16:43,231 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=19/500
+2026-11-24 18:16:44,451 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=20/500
+2026-11-24 18:16:45,556 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=21/500
+2026-11-24 18:16:45,576 | INFO    | app.schedule.worker | Сохранено 338 рейсов для lyublino (по 3 дням)
+2026-11-24 18:16:45,577 | WARNING | app.schedule.worker | Нет Яндекс-кода для depo_kursk — пропускаю
+2026-11-24 18:16:46,445 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=22/500
+2026-11-24 18:16:47,363 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=23/500
+2026-11-24 18:16:48,307 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=24/500
+2026-11-24 18:16:48,320 | INFO    | app.schedule.worker | Сохранено 170 рейсов для pererva (по 3 дням)
+2026-11-24 18:16:49,349 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=25/500
+2026-11-24 18:16:50,375 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=26/500
+2026-11-24 18:16:51,562 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=27/500
+2026-11-24 18:16:51,582 | INFO    | app.schedule.worker | Сохранено 333 рейсов для kuryanovo (по 3 дням)
+2026-11-24 18:16:52,528 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=28/500
+2026-11-24 18:16:53,698 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=29/500
+2026-11-24 18:16:54,817 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=30/500
+2026-11-24 18:16:54,842 | INFO    | app.schedule.worker | Сохранено 330 рейсов для moskvorechye (по 3 дням)
+2026-11-24 18:16:56,234 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=31/500
+2026-11-24 18:16:57,657 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=32/500
+2026-11-24 18:16:59,060 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=33/500
+2026-11-24 18:16:59,081 | INFO    | app.schedule.worker | Сохранено 358 рейсов для tsaritsyno (по 3 дням)
+2026-11-24 18:17:00,159 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=34/500
+2026-11-24 18:17:01,291 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=35/500
+2026-11-24 18:17:02,211 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=36/500
+2026-11-24 18:17:02,233 | INFO    | app.schedule.worker | Сохранено 330 рейсов для pokrovskoe (по 3 дням)
+2026-11-24 18:17:03,368 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=37/500
+2026-11-24 18:17:04,492 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=38/500
+2026-11-24 18:17:05,870 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=39/500
+2026-11-24 18:17:05,892 | INFO    | app.schedule.worker | Сохранено 346 рейсов для krasny_stroitel (по 3 дням)
+2026-11-24 18:17:07,272 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=40/500
+2026-11-24 18:17:08,608 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=41/500
+2026-11-24 18:17:09,805 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=42/500
+2026-11-24 18:17:09,826 | INFO    | app.schedule.worker | Сохранено 346 рейсов для bittsa (по 3 дням)
+2026-11-24 18:17:11,106 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=43/500
+2026-11-24 18:17:12,285 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=44/500
+2026-11-24 18:17:13,683 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=45/500
+2026-11-24 18:17:13,704 | INFO    | app.schedule.worker | Сохранено 347 рейсов для butovo (по 3 дням)
+2026-11-24 18:17:14,744 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=46/500
+2026-11-24 18:17:15,715 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=47/500
+2026-11-24 18:17:16,899 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=48/500
+2026-11-24 18:17:16,921 | INFO    | app.schedule.worker | Сохранено 346 рейсов для shcherbinka (по 3 дням)
+2026-11-24 18:17:18,248 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=49/500
+2026-11-24 18:17:19,644 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=50/500
+2026-11-24 18:17:20,908 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=51/500
+2026-11-24 18:17:20,929 | INFO    | app.schedule.worker | Сохранено 364 рейсов для ostafyevo (по 3 дням)
+2026-11-24 18:17:22,138 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=52/500
+2026-11-24 18:17:23,369 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=53/500
+2026-11-24 18:17:24,658 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=54/500
+2026-11-24 18:17:24,679 | INFO    | app.schedule.worker | Сохранено 345 рейсов для silikatnaya (по 3 дням)
+2026-11-24 18:17:25,929 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=55/500
+2026-11-24 18:17:26,957 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=56/500
+2026-11-24 18:17:27,974 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=57/500
+2026-11-24 18:17:27,993 | INFO    | app.schedule.worker | Сохранено 286 рейсов для podolsk (по 3 дням)
+2026-11-24 18:17:28,631 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=58/500
+2026-11-24 18:17:29,500 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=59/500
+2026-11-24 18:17:30,391 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=60/500
+2026-11-24 18:17:30,403 | INFO    | app.schedule.worker | Сохранено 161 рейсов для kutuzovskaya_k (по 3 дням)
+2026-11-24 18:17:31,529 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=61/500
+2026-11-24 18:17:32,537 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=62/500
+2026-11-24 18:17:33,230 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=63/500
+2026-11-24 18:17:33,242 | INFO    | app.schedule.worker | Сохранено 166 рейсов для vesennyaya (по 3 дням)
+2026-11-24 18:17:33,884 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=64/500
+2026-11-24 18:17:34,829 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=65/500
+2026-11-24 18:17:35,543 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=66/500
+2026-11-24 18:17:35,557 | INFO    | app.schedule.worker | Сохранено 180 рейсов для grivno (по 3 дням)
+2026-11-24 18:17:36,483 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=67/500
+2026-11-24 18:17:37,192 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=68/500
+2026-11-24 18:17:37,838 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=69/500
+2026-11-24 18:17:37,850 | INFO    | app.schedule.worker | Сохранено 160 рейсов для lvovskaya (по 3 дням)
+2026-11-24 18:17:38,454 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=70/500
+2026-11-24 18:17:39,185 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=71/500
+2026-11-24 18:17:39,920 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=72/500
+2026-11-24 18:17:39,930 | INFO    | app.schedule.worker | Сохранено 115 рейсов для molodi (по 3 дням)
+2026-11-24 18:17:40,867 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=73/500
+2026-11-24 18:17:41,720 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=74/500
+2026-11-24 18:17:42,375 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=75/500
+2026-11-24 18:17:42,387 | INFO    | app.schedule.worker | Сохранено 168 рейсов для stolbovaya (по 3 дням)
+2026-11-24 18:17:42,924 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=76/500
+2026-11-24 18:17:43,917 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=77/500
+2026-11-24 18:17:45,220 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=78/500
+2026-11-24 18:17:45,228 | INFO    | app.schedule.worker | Сохранено 116 рейсов для ivachkovo (по 3 дням)
+2026-11-24 18:17:45,866 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=79/500
+2026-11-24 18:17:46,629 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=80/500
+2026-11-24 18:17:47,388 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=81/500
+2026-11-24 18:17:47,398 | INFO    | app.schedule.worker | Сохранено 132 рейсов для chepelyovo (по 3 дням)
+2026-11-24 18:17:48,072 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=82/500
+2026-11-24 18:17:48,925 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=83/500
+2026-11-24 18:17:49,531 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=84/500
+2026-11-24 18:17:49,541 | INFO    | app.schedule.worker | Сохранено 134 рейсов для chekhov (по 3 дням)
+2026-11-24 18:17:50,162 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=85/500
+2026-11-24 18:17:50,908 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=86/500
+2026-11-24 18:17:51,392 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=87/500
+2026-11-24 18:17:51,397 | INFO    | app.schedule.worker | Сохранено 78 рейсов для luch (по 3 дням)
+2026-11-24 18:17:52,260 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=88/500
+2026-11-24 18:17:53,110 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=89/500
+2026-11-24 18:17:53,874 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=90/500
+2026-11-24 18:17:53,882 | INFO    | app.schedule.worker | Сохранено 87 рейсов для sharapova_okhota (по 3 дням)
+2026-11-24 18:17:53,882 | WARNING | app.schedule.worker | Нет Яндекс-кода для km92_k — пропускаю
+2026-11-24 18:17:54,342 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=91/500
+2026-11-24 18:17:54,864 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=92/500
+2026-11-24 18:17:55,504 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=93/500
+2026-11-24 18:17:55,538 | INFO    | app.schedule.worker | Сохранено 75 рейсов для avangard (по 3 дням)
+2026-11-24 18:17:56,244 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=94/500
+2026-11-24 18:17:58,374 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=95/500
+2026-11-24 18:17:59,102 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=96/500
+2026-11-24 18:17:59,108 | INFO    | app.schedule.worker | Сохранено 61 рейсов для serpukhov (по 3 дням)
+2026-11-24 18:17:59,592 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=97/500
+2026-11-24 18:18:00,026 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=98/500
+2026-11-24 18:18:00,532 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=99/500
+2026-11-24 18:18:00,536 | INFO    | app.schedule.worker | Сохранено 17 рейсов для oka (по 3 дням)
+2026-11-24 18:18:00,537 | WARNING | app.schedule.worker | Нет Яндекс-кода для km107_k — пропускаю
+2026-11-24 18:18:00,866 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=100/500
+2026-11-24 18:18:01,201 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=101/500
+2026-11-24 18:18:01,600 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=102/500
+2026-11-24 18:18:01,605 | INFO    | app.schedule.worker | Сохранено 17 рейсов для priokskaya (по 3 дням)
+2026-11-24 18:18:01,605 | WARNING | app.schedule.worker | Нет Яндекс-кода для romanovskie_dachi — пропускаю
+2026-11-24 18:18:02,010 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=103/500
+2026-11-24 18:18:02,394 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=104/500
+2026-11-24 18:18:02,786 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=105/500
+2026-11-24 18:18:02,791 | INFO    | app.schedule.worker | Сохранено 23 рейсов для tarusskaya (по 3 дням)
+2026-11-24 18:18:02,791 | WARNING | app.schedule.worker | Нет Яндекс-кода для aleksandrovka — пропускаю
+2026-11-24 18:18:03,178 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=106/500
+2026-11-24 18:18:03,709 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=107/500
+2026-11-24 18:18:04,086 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=108/500
+2026-11-24 18:18:04,089 | INFO    | app.schedule.worker | Сохранено 17 рейсов для pakhomovo (по 3 дням)
+2026-11-24 18:18:04,589 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=109/500
+2026-11-24 18:18:04,945 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=110/500
+2026-11-24 18:18:05,284 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=111/500
+2026-11-24 18:18:05,286 | INFO    | app.schedule.worker | Сохранено 17 рейсов для shulgino (по 3 дням)
+2026-11-24 18:18:05,286 | WARNING | app.schedule.worker | Нет Яндекс-кода для prostor — пропускаю
+2026-11-24 18:18:06,028 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=112/500
+2026-11-24 18:18:06,593 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=113/500
+2026-11-24 18:18:07,149 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=114/500
+2026-11-24 18:18:07,153 | INFO    | app.schedule.worker | Сохранено 23 рейсов для yasnogorsk (по 3 дням)
+2026-11-24 18:18:07,642 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=115/500
+2026-11-24 18:18:08,210 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=116/500
+2026-11-24 18:18:08,756 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=117/500
+2026-11-24 18:18:08,758 | INFO    | app.schedule.worker | Сохранено 17 рейсов для shemetovo (по 3 дням)
+2026-11-24 18:18:09,295 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=118/500
+2026-11-24 18:18:09,828 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=119/500
+2026-11-24 18:18:10,385 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=120/500
+2026-11-24 18:18:10,390 | INFO    | app.schedule.worker | Сохранено 17 рейсов для baranovo (по 3 дням)
+2026-11-24 18:18:10,775 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=121/500
+2026-11-24 18:18:11,339 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=122/500
+2026-11-24 18:18:11,852 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=123/500
+2026-11-24 18:18:11,857 | INFO    | app.schedule.worker | Сохранено 17 рейсов для revyakino (по 3 дням)
+2026-11-24 18:18:12,419 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=124/500
+2026-11-24 18:18:12,836 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=125/500
+2026-11-24 18:18:13,214 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=126/500
+2026-11-24 18:18:13,218 | INFO    | app.schedule.worker | Сохранено 17 рейсов для baydiki (по 3 дням)
+2026-11-24 18:18:13,596 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=127/500
+2026-11-24 18:18:14,170 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=128/500
+2026-11-24 18:18:14,702 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=129/500
+2026-11-24 18:18:14,705 | INFO    | app.schedule.worker | Сохранено 17 рейсов для khomyakovo (по 3 дням)
+2026-11-24 18:18:14,706 | WARNING | app.schedule.worker | Нет Яндекс-кода для rodnichok — пропускаю
+2026-11-24 18:18:15,252 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=130/500
+2026-11-24 18:18:15,845 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=131/500
+2026-11-24 18:18:16,239 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=132/500
+2026-11-24 18:18:16,242 | INFO    | app.schedule.worker | Сохранено 20 рейсов для tula (по 3 дням)
+2026-11-24 18:18:16,242 | INFO    | daily_refresh | Направление 'kurskoye': всего 8664 рейсов
+2026-11-24 18:18:16,244 | INFO    | daily_refresh | Направление 'Рижское' (rizhskoye): 47 станций, дни ['2026-11-28', '2026-11-29', '2026-11-30']
+2026-11-24 18:18:18,245 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=133/500
+2026-11-24 18:18:20,045 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=134/500
+2026-11-24 18:18:22,009 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=135/500
+2026-11-24 18:18:22,056 | INFO    | app.schedule.worker | Сохранено 775 рейсов для ploshchad_trekh_vokzalov (по 3 дням)
+2026-11-24 18:18:23,145 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=136/500
+2026-11-24 18:18:24,441 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=137/500
+2026-11-24 18:18:25,624 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=138/500
+2026-11-24 18:18:25,645 | INFO    | app.schedule.worker | Сохранено 351 рейсов для rizhskaya (по 3 дням)
+2026-11-24 18:18:27,786 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=139/500
+2026-11-24 18:18:29,925 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=140/500
+2026-11-24 18:18:31,842 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=141/500
+2026-11-24 18:18:31,882 | INFO    | app.schedule.worker | Сохранено 720 рейсов для marya_roshcha (по 3 дням)
+2026-11-24 18:18:33,051 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=142/500
+2026-11-24 18:18:34,404 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=143/500
+2026-11-24 18:18:35,810 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=144/500
+2026-11-24 18:18:35,834 | INFO    | app.schedule.worker | Сохранено 399 рейсов для dmitrovskaya (по 3 дням)
+2026-11-24 18:18:36,416 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=145/500
+2026-11-24 18:18:37,009 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=146/500
+2026-11-24 18:18:37,579 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=147/500
+2026-11-24 18:18:37,583 | INFO    | app.schedule.worker | Сохранено 26 рейсов для m_riga (по 3 дням)
+2026-11-24 18:18:38,818 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=148/500
+2026-11-24 18:18:40,416 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=149/500
+2026-11-24 18:18:41,483 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=150/500
+2026-11-24 18:18:41,505 | INFO    | app.schedule.worker | Сохранено 395 рейсов для grazhdanskaya (по 3 дням)
+2026-11-24 18:18:42,864 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=151/500
+2026-11-24 18:18:44,215 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=152/500
+2026-11-24 18:18:45,467 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=153/500
+2026-11-24 18:18:45,490 | INFO    | app.schedule.worker | Сохранено 398 рейсов для krasny_balties (по 3 дням)
+2026-11-24 18:18:46,648 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=154/500
+2026-11-24 18:18:47,911 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=155/500
+2026-11-24 18:18:49,200 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=156/500
+2026-11-24 18:18:49,222 | INFO    | app.schedule.worker | Сохранено 398 рейсов для streshnevo (по 3 дням)
+2026-11-24 18:18:50,205 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=157/500
+2026-11-24 18:18:51,424 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=158/500
+2026-11-24 18:18:52,829 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=159/500
+2026-11-24 18:18:52,851 | INFO    | app.schedule.worker | Сохранено 399 рейсов для shchukinskaya (по 3 дням)
+2026-11-24 18:18:53,973 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=160/500
+2026-11-24 18:18:55,332 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=161/500
+2026-11-24 18:18:56,933 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=162/500
+2026-11-24 18:18:56,960 | INFO    | app.schedule.worker | Сохранено 397 рейсов для tushinskaya (по 3 дням)
+2026-11-24 18:18:58,278 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=163/500
+2026-11-24 18:18:59,620 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=164/500
+2026-11-24 18:19:00,996 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=165/500
+2026-11-24 18:19:01,018 | INFO    | app.schedule.worker | Сохранено 393 рейсов для trikotazhnaya (по 3 дням)
+2026-11-24 18:19:02,203 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=166/500
+2026-11-24 18:19:03,476 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=167/500
+2026-11-24 18:19:04,814 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=168/500
+2026-11-24 18:19:04,835 | INFO    | app.schedule.worker | Сохранено 397 рейсов для volokolamskaya (по 3 дням)
+2026-11-24 18:19:06,196 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=169/500
+2026-11-24 18:19:07,429 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=170/500
+2026-11-24 18:19:08,753 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=171/500
+2026-11-24 18:19:08,775 | INFO    | app.schedule.worker | Сохранено 398 рейсов для penyagino (по 3 дням)
+2026-11-24 18:19:10,013 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=172/500
+2026-11-24 18:19:11,321 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=173/500
+2026-11-24 18:19:12,937 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=174/500
+2026-11-24 18:19:12,959 | INFO    | app.schedule.worker | Сохранено 398 рейсов для pavshino (по 3 дням)
+2026-11-24 18:19:14,019 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=175/500
+2026-11-24 18:19:15,171 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=176/500
+2026-11-24 18:19:16,589 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=177/500
+2026-11-24 18:19:16,612 | INFO    | app.schedule.worker | Сохранено 397 рейсов для krasnogorskaya (по 3 дням)
+2026-11-24 18:19:17,810 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=178/500
+2026-11-24 18:19:19,772 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=179/500
+2026-11-24 18:19:21,609 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=180/500
+2026-11-24 18:19:21,632 | INFO    | app.schedule.worker | Сохранено 398 рейсов для opalikha (по 3 дням)
+2026-11-24 18:19:22,743 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=181/500
+2026-11-24 18:19:23,970 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=182/500
+2026-11-24 18:19:25,038 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=183/500
+2026-11-24 18:19:25,060 | INFO    | app.schedule.worker | Сохранено 394 рейсов для anikeevka (по 3 дням)
+2026-11-24 18:19:26,276 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=184/500
+2026-11-24 18:19:27,460 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=185/500
+2026-11-24 18:19:28,631 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=186/500
+2026-11-24 18:19:28,648 | INFO    | app.schedule.worker | Сохранено 290 рейсов для nahabino (по 3 дням)
+2026-11-24 18:19:29,576 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=187/500
+2026-11-24 18:19:30,416 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=188/500
+2026-11-24 18:19:31,205 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=189/500
+2026-11-24 18:19:31,215 | INFO    | app.schedule.worker | Сохранено 147 рейсов для malinovka (по 3 дням)
+2026-11-24 18:19:33,602 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=190/500
+2026-11-24 18:19:34,445 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=191/500
+2026-11-24 18:19:35,439 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=192/500
+2026-11-24 18:19:35,450 | INFO    | app.schedule.worker | Сохранено 164 рейсов для dedovsk (по 3 дням)
+2026-11-24 18:19:36,290 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=193/500
+2026-11-24 18:19:36,955 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=194/500
+2026-11-24 18:19:37,746 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=195/500
+2026-11-24 18:19:37,755 | INFO    | app.schedule.worker | Сохранено 141 рейсов для miitovskaya (по 3 дням)
+2026-11-24 18:19:38,605 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=196/500
+2026-11-24 18:19:39,499 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=197/500
+2026-11-24 18:19:40,251 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=198/500
+2026-11-24 18:19:40,261 | INFO    | app.schedule.worker | Сохранено 152 рейсов для snegiri (по 3 дням)
+2026-11-24 18:19:40,261 | WARNING | app.schedule.worker | Нет Яндекс-кода для km50_riga — пропускаю
+2026-11-24 18:19:40,920 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=199/500
+2026-11-24 18:19:41,629 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=200/500
+2026-11-24 18:19:42,442 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=201/500
+2026-11-24 18:19:42,452 | INFO    | app.schedule.worker | Сохранено 158 рейсов для manikhino1 (по 3 дням)
+2026-11-24 18:19:43,244 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=202/500
+2026-11-24 18:19:44,073 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=203/500
+2026-11-24 18:19:44,879 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=204/500
+2026-11-24 18:19:44,888 | INFO    | app.schedule.worker | Сохранено 120 рейсов для troitskaya (по 3 дням)
+2026-11-24 18:19:45,888 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=205/500
+2026-11-24 18:19:46,536 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=206/500
+2026-11-24 18:19:47,390 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=207/500
+2026-11-24 18:19:47,399 | INFO    | app.schedule.worker | Сохранено 152 рейсов для istra (по 3 дням)
+2026-11-24 18:19:48,498 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=208/500
+2026-11-24 18:19:49,319 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=209/500
+2026-11-24 18:19:49,886 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=210/500
+2026-11-24 18:19:49,895 | INFO    | app.schedule.worker | Сохранено 122 рейсов для novoierusalimskaya (по 3 дням)
+2026-11-24 18:19:50,931 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=211/500
+2026-11-24 18:19:51,568 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=212/500
+2026-11-24 18:19:53,073 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=213/500
+2026-11-24 18:19:53,079 | INFO    | app.schedule.worker | Сохранено 77 рейсов для chekhovskaya_riga (по 3 дням)
+2026-11-24 18:19:55,210 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=214/500
+2026-11-24 18:19:55,712 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=215/500
+2026-11-24 18:19:56,206 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=216/500
+2026-11-24 18:19:56,223 | INFO    | app.schedule.worker | Сохранено 92 рейсов для kholshcheviki (по 3 дням)
+2026-11-24 18:19:56,223 | WARNING | app.schedule.worker | Нет Яндекс-кода для km73_riga — пропускаю
+2026-11-24 18:19:58,357 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=217/500
+2026-11-24 18:20:01,885 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=218/500
+2026-11-24 18:20:03,829 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=219/500
+2026-11-24 18:20:03,834 | INFO    | app.schedule.worker | Сохранено 74 рейсов для yadroshino (по 3 дням)
+2026-11-24 18:20:04,507 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=220/500
+2026-11-24 18:20:05,211 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=221/500
+2026-11-24 18:20:06,867 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=222/500
+2026-11-24 18:20:06,873 | INFO    | app.schedule.worker | Сохранено 83 рейсов для kursakovskaya (по 3 дням)
+2026-11-24 18:20:07,595 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=223/500
+2026-11-24 18:20:08,334 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=224/500
+2026-11-24 18:20:08,799 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=225/500
+2026-11-24 18:20:08,806 | INFO    | app.schedule.worker | Сохранено 77 рейсов для rumyantsevo (по 3 дням)
+2026-11-24 18:20:09,232 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=226/500
+2026-11-24 18:20:09,894 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=227/500
+2026-11-24 18:20:10,540 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=228/500
+2026-11-24 18:20:10,546 | INFO    | app.schedule.worker | Сохранено 61 рейсов для novopetrovskaya (по 3 дням)
+2026-11-24 18:20:11,142 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=229/500
+2026-11-24 18:20:11,961 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=230/500
+2026-11-24 18:20:12,636 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=231/500
+2026-11-24 18:20:12,641 | INFO    | app.schedule.worker | Сохранено 55 рейсов для ustinovka (по 3 дням)
+2026-11-24 18:20:12,641 | WARNING | app.schedule.worker | Нет Яндекс-кода для km91_riga — пропускаю
+2026-11-24 18:20:13,253 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=232/500
+2026-11-24 18:20:13,666 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=233/500
+2026-11-24 18:20:14,337 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=234/500
+2026-11-24 18:20:14,342 | INFO    | app.schedule.worker | Сохранено 53 рейсов для lesodolgorukovo (по 3 дням)
+2026-11-24 18:20:14,987 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=235/500
+2026-11-24 18:20:15,483 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=236/500
+2026-11-24 18:20:16,120 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=237/500
+2026-11-24 18:20:16,125 | INFO    | app.schedule.worker | Сохранено 61 рейсов для chismena (по 3 дням)
+2026-11-24 18:20:16,722 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=238/500
+2026-11-24 18:20:17,383 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=239/500
+2026-11-24 18:20:18,040 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=240/500
+2026-11-24 18:20:18,045 | INFO    | app.schedule.worker | Сохранено 53 рейсов для matryonino (по 3 дням)
+2026-11-24 18:20:18,727 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=241/500
+2026-11-24 18:20:19,314 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=242/500
+2026-11-24 18:20:20,071 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=243/500
+2026-11-24 18:20:20,076 | INFO    | app.schedule.worker | Сохранено 53 рейсов для dubosekovo (по 3 дням)
+2026-11-24 18:20:20,530 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=244/500
+2026-11-24 18:20:21,207 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=245/500
+2026-11-24 18:20:21,893 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=246/500
+2026-11-24 18:20:21,897 | INFO    | app.schedule.worker | Сохранено 41 рейсов для volokolamsk (по 3 дням)
+2026-11-24 18:20:21,897 | WARNING | app.schedule.worker | Нет Яндекс-кода для km133_riga — пропускаю
+2026-11-24 18:20:22,402 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=247/500
+2026-11-24 18:20:22,747 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=248/500
+2026-11-24 18:20:23,362 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=249/500
+2026-11-24 18:20:23,364 | INFO    | app.schedule.worker | Сохранено 16 рейсов для blagoveshchenskoe (по 3 дням)
+2026-11-24 18:20:23,962 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=250/500
+2026-11-24 18:20:24,510 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=251/500
+2026-11-24 18:20:25,034 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=252/500
+2026-11-24 18:20:25,037 | INFO    | app.schedule.worker | Сохранено 16 рейсов для moskvich (по 3 дням)
+2026-11-24 18:20:26,619 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=253/500
+2026-11-24 18:20:27,172 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=254/500
+2026-11-24 18:20:27,721 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=255/500
+2026-11-24 18:20:27,724 | INFO    | app.schedule.worker | Сохранено 16 рейсов для bukholovo (по 3 дням)
+2026-11-24 18:20:27,724 | WARNING | app.schedule.worker | Нет Яндекс-кода для podmoskovnye_dachi — пропускаю
+2026-11-24 18:20:28,235 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=256/500
+2026-11-24 18:20:29,547 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=257/500
+2026-11-24 18:20:29,939 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=258/500
+2026-11-24 18:20:29,942 | INFO    | app.schedule.worker | Сохранено 12 рейсов для shakhovskaya (по 3 дням)
+2026-11-24 18:20:29,942 | INFO    | daily_refresh | Направление 'rizhskoye': всего 9319 рейсов
+2026-11-24 18:20:29,946 | INFO    | daily_refresh | Daily refresh завершён: 2026-11-24 18:20 МСК, 252.5 сек, всего 17983 рейсов, квота 258/500

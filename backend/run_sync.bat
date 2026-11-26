@@ -1,20 +1,17 @@
 @echo off
 chcp 65001 > nul
-cd /d "%~dp0backend"
 
-:: Если вы используете виртуальное окружение (venv), раскомментируйте строчку ниже:
-:: call ..\venv\Scripts\activate.bat
+cd /d "C:\Users\user\metro-router\backend"
 
-:: Задаем переменные окружения (подставьте свой ключ Яндекса, если он не берется из .env)
-set YANDEX_RASP_API_KEY=ваш_ключ_яндекса_если_нужен
-set DATABASE_URL=postgresql://postgres:postgres@localhost:5432/metro_router
+set "PYTHON_EXE=C:\Users\user\AppData\Local\Programs\Python\Python313\python.exe"
 
-echo Запуск синхронизации расписания...
-python -m scripts.auto_sync
+echo Проверка Python:
+"%PYTHON_EXE%" --version
+echo.
 
-:: Если скрипт создает/обновляет init.sql и вы хотите заливать его на GitHub, раскомментируйте блок ниже:
-:: cd ..
-:: git add backend/init.sql
-:: git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update schedule [skip ci]" && git push)
+set "YANDEX_RASP_API_KEY=49e3bde1-910d-47e2-84c8-00b03903fceb
+set "DATABASE_URL=postgresql://postgres:open882213@127.0.0.1:5432/metro_router"
+set "REDIS_URL=redis://localhost:6379"
 
-echo Готово!
+echo Запуск синхронизации...
+"%PYTHON_EXE%" -m scripts.daily_refresh
