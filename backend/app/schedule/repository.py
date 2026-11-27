@@ -5,64 +5,70 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from ..db.pool import get_pool
+from ..core.network import _STATIONS
 
-
-# Московское время. Яндекс отдаёт рейсы в MSK, и нам нужно, чтобы
-# `departure_iso` тоже был с явным +03:00 — иначе JS на клиенте парсит
-# строку как локальное время устройства и получается сдвиг на 3 часа
-# при UTC-часовом поясе (типично для эмуляторов).
+# Московское время
 MSK = timezone(timedelta(hours=3))
 
+# --- Словари для умного определения направлений и МЦД ---
+STATION_NAME_TO_ID = {name: sid for sid, name in _STATIONS}
 
-# Номер: "3", "2а", "6б", "4". Цифра + опциональная буква.
+def _match_station_id(name: str) -> str:
+    """Находит ID станции по ее названию (для парсинга origin/destination)."""
+    if not name: return ""
+    if name in STATION_NAME_TO_ID: return STATION_NAME_TO_ID[name]
+    # Обрабатываем длинные названия вокзалов от Яндекса
+    for vokzal, sid in [
+        ("Белорус", "m_bel"), ("Савёл", "m_sav"), ("Курск", "m_kursk"),
+        ("Рижск", "m_riga"), ("Ленинград", "m_len"), ("Казан", "m_kaz"),
+        ("Киев", "m_kiev"), ("Ярослав", "m_yar"), ("Павелец", "m_pav")
+    ]:
+        if vokzal in name: return sid
+    return ""
+
+# Маршруты МЦД (Лобня-Одинцово, Нахабино-Подольск и т.д.)
+MCD_ROUTES = {
+    frozenset(("lobnya", "odintsovo")): "mcd1",
+    frozenset(("nahabino", "podolsk")): "mcd2",
+    frozenset(("zelenograd_krukovo", "ippodrom")): "mcd3",
+    frozenset(("zelenograd_krukovo", "ramenskoye")): "mcd3",
+    frozenset(("aprelevka", "zheleznodorozhnaya")): "mcd4",
+}
+
+# Деление станций МЦД на две стороны (А - до Москвы, В - после Москвы)
+MCD_SIDES = {
+    'mcd1': {
+        'A': {'lobnya', 'sheremetyevskaya', 'hlebnikovo', 'vodniki', 'dolgoprudnaya', 'novodachnaya', 'mark', 'lianozovo', 'beskudnikovo', 'degunino', 'okruzhnaya', 'timiryazevskaya', 'm_sav'},
+        'B': {'m_bel', 'begovaya', 'testovskaya', 'fili', 'slavyansky_bulvar', 'kuntsevskaya', 'rabochiy_poselok', 'setun', 'nemchinovka', 'skolkovo', 'bakovka', 'odintsovo'}
+    },
+    'mcd2': {
+        'A': {'nahabino', 'anikeevka', 'opalikha', 'krasnogorskaya', 'pavshino', 'penyagino', 'volokolamskaya', 'trikotazhnaya', 'tushinskaya', 'shchukinskaya', 'streshnevo', 'krasny_balties', 'grazhdanskaya', 'dmitrovskaya', 'marya_roshcha', 'rizhskaya'},
+        'B': {'ploshchad_trekh_vokzalov', 'm_kursk', 'moskva_tovarnaya', 'kalitniki', 'novokhokhlovskaya', 'tekstilshchiki', 'pechatniki', 'lyublino', 'depo_kursk', 'pererva', 'kuryanovo', 'moskvorechye', 'tsaritsyno', 'pokrovskoe', 'krasny_stroitel', 'bittsa', 'butovo', 'shcherbinka', 'ostafyevo', 'silikatnaya', 'podolsk'}
+    },
+    'mcd3': {
+        'A': {'zelenograd_krukovo', 'malino', 'firsanovskaya', 'shodnya', 'podrezkovo', 'novopodrezkovo', 'molzhaninovo', 'himki', 'levoberezhnaya', 'hovrino', 'grachyovskaya', 'mosselsmash', 'likhobory', 'petrovsko_razumovskaya', 'ostankino', 'mitkovo'},
+        'B': {'elektrozavodskaya', 'sortirovochnaya', 'aviamotornaya', 'andronovka', 'perovo', 'plyushchevo', 'veshnyaki', 'vykhino', 'kosino', 'ukhtomskaya', 'lyubertsy1', 'panki', 'tomilino', 'kraskovo', 'malakhovka', 'udelnaya', 'bykovo', 'ilyinskaya', 'otdykh', 'kratovo', 'eseninskaya', 'fabrichnaya', 'ramenskoye', 'ippodrom'}
+    },
+    'mcd4': {
+        'A': {'aprelevka', 'pobeda', 'krekshino', 'sanino', 'kokoshkino', 'tolstopaltsevo', 'lesnoy_gorodok', 'vnukovo', 'michurinets', 'peredelkino', 'solnechnaya', 'meshcherskaya', 'ochakovo', 'aminievskaya', 'matveevskaya', 'minskaya', 'poklonnaya', 'kutuzovskaya_4', 'testovskaya', 'm_bel', 'm_sav'},
+        'B': {'marya_roshcha', 'ploshchad_trekh_vokzalov', 'm_kursk', 'moskva_tovarnaya', 'nizhegorodskaya', 'chukhlinka', 'kuskovo', 'novogireevo', 'reutov', 'nikolskoe', 'saltykovskaya', 'kuchino', 'olgino', 'zheleznodorozhnaya'}
+    }
+}
+# -----------------------------------------------------------
+
 _NUM = r"\d+[а-яё]?"
-
-# Платформа: "3 пл", "2пл", "3 платф.", "пл.2а", "платф 1"
-# Две альтернативы: цифра перед "пл" ИЛИ цифра после "пл"
-_PLATFORM_RE = re.compile(
-    rf"({_NUM})\s*пл(?:атф)?\b|пл(?:атф)?\.?\s*({_NUM})\b",
-    re.IGNORECASE,
-)
-
-# Путь: "1 путь", "3путь", "6а путь", "путь 4"
-_TRACK_RE = re.compile(
-    rf"({_NUM})\s*путь\b|путь\s*({_NUM})\b",
-    re.IGNORECASE,
-)
-
+_PLATFORM_RE = re.compile(rf"({_NUM})\s*пл(?:атф)?\b|пл(?:атф)?\.?\s*({_NUM})\b", re.IGNORECASE)
+_TRACK_RE = re.compile(rf"({_NUM})\s*путь\b|путь\s*({_NUM})\b", re.IGNORECASE)
 
 def _parse_platform(raw: str | None) -> tuple[str | None, str | None]:
-    """Разбирает строку Яндекса про платформу и путь.
-
-    Примеры:
-        '3 пл 1 путь'            → ('3', '1')
-        'обычно 2 пл 6 путь'     → ('2', '6')
-        'пл.2а'                  → ('2а', None)
-        '2а пл 6а путь'          → ('2а', '6а')
-        '7 путь 2 пл'            → ('2', '7')
-        'раб 2 пл. вых 1 пл'     → ('2', None)  # берём первое
-        '4 (фрязинская) пл'      → (None, None) # не парсится — ок
-        'возм. 3 путь'           → (None, '3')
-
-    Возвращает (platform_number, track_number).
-    Если чего-то нет — None для соответствующего поля.
-    """
-    if not raw:
-        return None, None
-
+    if not raw: return None, None
     pm = _PLATFORM_RE.search(raw)
     tm = _TRACK_RE.search(raw)
-
     platform_num = (pm.group(1) or pm.group(2)) if pm else None
     track_num = (tm.group(1) or tm.group(2)) if tm else None
     return platform_num, track_num
 
 def _short(name: str) -> str:
-    """Сокращает длинные названия московских вокзалов.
-
-    'Москва (Ярославский вокзал)' → 'Москва Яросл.'
-    'Москва (Павелецкий вокзал)' → 'Москва Павел.'
-    """
     replacements = {
         "Москва (Ярославский вокзал)": "Москва Яросл.",
         "Москва (Павелецкий вокзал)":  "Москва Павел.",
@@ -79,57 +85,28 @@ def _short(name: str) -> str:
 
 
 async def upsert_schedule_rows(rows: list[dict]) -> int:
-    """UPSERT пачки расписаний. Возвращает число вставленных/обновлённых."""
-    if not rows:
-        return 0
-
-    # Порядок колонок ДОЛЖЕН совпадать с $1..$13 в INSERT
-    columns = [
-        "station_id", "line_id", "thread_uid", "train_number", "train_type",
-        "origin", "destination", "direction", "departure", "arrival",
-        "days_mask", "platform", "track",
-    ]
-
-    # asyncpg.executemany ожидает последовательности (tuple), а не dict
+    if not rows: return 0
+    columns = ["station_id", "line_id", "thread_uid", "train_number", "train_type", "origin", "destination", "direction", "departure", "arrival", "days_mask", "platform", "track"]
     tuples = [tuple(row[c] for c in columns) for row in rows]
-
     pool = get_pool()
     async with pool.acquire() as conn:
         await conn.executemany(
             """
-            INSERT INTO schedules (
-                station_id, line_id, thread_uid, train_number, train_type,
-                origin, destination, direction, departure, arrival,
-                days_mask, platform, track
-            ) VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
-            )
+            INSERT INTO schedules (station_id, line_id, thread_uid, train_number, train_type, origin, destination, direction, departure, arrival, days_mask, platform, track) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
             ON CONFLICT (station_id, thread_uid, departure) DO UPDATE SET
-                train_type   = EXCLUDED.train_type,
-                origin       = EXCLUDED.origin,
-                destination  = EXCLUDED.destination,
-                direction    = EXCLUDED.direction,
-                arrival      = EXCLUDED.arrival,
-                days_mask    = EXCLUDED.days_mask,
-                platform     = EXCLUDED.platform,
-                track        = EXCLUDED.track,
-                fetched_at   = now()
+                train_type = EXCLUDED.train_type, origin = EXCLUDED.origin, destination = EXCLUDED.destination,
+                direction = EXCLUDED.direction, arrival = EXCLUDED.arrival, days_mask = EXCLUDED.days_mask,
+                platform = EXCLUDED.platform, track = EXCLUDED.track, fetched_at = now()
             """,
             tuples,
         )
     return len(tuples)
 
 
-async def get_upcoming_departures(
-    station_id: str, limit: int = 3
-) -> dict | None:
-    """Ближайшие поезда от/до Москвы."""
+async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | None:
     now = datetime.now(MSK)
     now_time = now.time()
-
-    # В БД лежат маски только для Пн (bit 0), Сб (bit 5), Вс (bit 6).
-    # Считаем, что бит 0 покрывает все будни Пн–Пт — расписание
-    # у ЦППК на будние дни одинаковое (плюс-минус пара сезонных ниток).
     wd = now.weekday()
     weekday_bit = 1 << (0 if wd < 5 else wd)
 
@@ -153,12 +130,8 @@ async def get_upcoming_departures(
 
     if not rows:
         async with pool.acquire() as conn:
-            exists = await conn.fetchval(
-                "SELECT 1 FROM schedules WHERE station_id = $1 LIMIT 1",
-                station_id,
-            )
-        if not exists:
-            return None
+            exists = await conn.fetchval("SELECT 1 FROM schedules WHERE station_id = $1 LIMIT 1", station_id)
+        if not exists: return None
         return {"station_id": station_id, "to_moscow": [], "from_moscow": []}
 
     to_moscow: list[dict] = []
@@ -166,12 +139,41 @@ async def get_upcoming_departures(
 
     for r in rows:
         platform_num, track_num = _parse_platform(r["platform"])
+        
+        # --- УМНАЯ ЛОГИКА ОПРЕДЕЛЕНИЯ ТИПА И НАПРАВЛЕНИЯ ---
+        o_id = _match_station_id(r["origin"])
+        d_id = _match_station_id(r["destination"])
+        
+        train_type = r["train_type"]
+        direction = r["direction"]
+        
+        # 1. Определяем МЦД по маршруту (Лобня-Одинцово и т.д.)
+        route_set = frozenset((o_id, d_id))
+        mcd_line = MCD_ROUTES.get(route_set)
+        
+        if mcd_line:
+            train_type = "mcd"
+            # 2. Считаем направление для сквозного поезда
+            sides = MCD_SIDES[mcd_line]
+            if o_id in sides['A'] and d_id in sides['B']:
+                # Едем из А в В (например, Лобня -> Одинцово)
+                direction = "to_moscow" if station_id in sides['A'] else "from_moscow"
+            elif o_id in sides['B'] and d_id in sides['A']:
+                # Едем из В в А (например, Одинцово -> Лобня)
+                direction = "to_moscow" if station_id in sides['B'] else "from_moscow"
+        
+        # 3. Для остальных поездов проверяем наличие Москвы в маршруте
+        if "Москва" in r["destination"]:
+            direction = "to_moscow"
+        elif "Москва" in r["origin"]:
+            direction = "from_moscow"
+        # ---------------------------------------------------
 
         item = {
             "trip_id": f"{r['thread_uid']}_{r['departure'].isoformat()}",
             "thread_uid": r["thread_uid"],
             "train_number": r["train_number"],
-            "train_type": r["train_type"],
+            "train_type": train_type,
             "origin": r["origin"],
             "destination": r["destination"],
             "route_name": f"{_short(r['origin'])} — {_short(r['destination'])}",
@@ -182,9 +184,9 @@ async def get_upcoming_departures(
             "track_number": track_num,
         }
 
-        if r["direction"] == "to_moscow" and len(to_moscow) < limit:
+        if direction == "to_moscow" and len(to_moscow) < limit:
             to_moscow.append(item)
-        elif r["direction"] == "from_moscow" and len(from_moscow) < limit:
+        elif direction == "from_moscow" and len(from_moscow) < limit:
             from_moscow.append(item)
 
         if len(to_moscow) >= limit and len(from_moscow) >= limit:
@@ -198,11 +200,6 @@ async def get_upcoming_departures(
 
 
 def _combine_today_msk(t) -> str:
-    """Собирает ISO-строку с явным MSK-смещением.
-
-    Без +03:00 JS на клиенте парсит строку как локальное время устройства,
-    и получается сдвиг на 3 часа при UTC-часовом поясе.
-    """
     today = datetime.now(MSK).date()
     dt = datetime.combine(today, t, tzinfo=MSK)
     return dt.isoformat()

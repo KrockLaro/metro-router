@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e  # Останавливаем скрипт при любой ошибке
+set -e
 
 # Запускаем PostgreSQL
 service postgresql start
@@ -20,10 +20,21 @@ su postgres -c "psql -c \"CREATE DATABASE metro_router OWNER postgres;\""
 
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/metro_router"
 
-# Загружаем данные из файла, если он есть
-if [ -f /app/init.sql ]; then
-  echo "Загружаем данные из init.sql..."
-  su postgres -c "psql -d metro_router -f /app/init.sql"
+# ПРОВЕРКА: Заливаем init.sql ТОЛЬКО если таблица schedules пуста или не существует
+TABLE_EXISTS=$(su postgres -c "psql -d metro_router -tAc \"SELECT to_regclass('public.schedules')\"")
+ROWS_COUNT=0
+
+if [ "$TABLE_EXISTS" = "schedules" ]; then
+    ROWS_COUNT=$(su postgres -c "psql -d metro_router -tAc \"SELECT COUNT(*) FROM schedules\"")
+fi
+
+if [ "$ROWS_COUNT" -eq 0 ]; then
+    echo "База пуста. Загружаем начальные данные из init.sql..."
+    if [ -f /app/init.sql ]; then
+        su postgres -c "psql -d metro_router -f /app/init.sql"
+    fi
+else
+    echo "В базе уже есть $ROWS_COUNT строк. Пропускаем загрузку init.sql, чтобы не затереть данные!"
 fi
 
 # Запускаем FastAPI

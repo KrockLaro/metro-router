@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
 
-import { useTheme, Theme } from '../theme/ThemeProvider';
+import { useTheme } from '../theme/ThemeProvider';
 import {
   getStationSchedule,
   StationSchedule,
@@ -36,7 +36,7 @@ export default function ScheduleBlock({ stationId }: Props) {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<StationSchedule | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notFound, setNotFound] = useState(false); // <--- НОВОЕ СОСТОЯНИЕ
+  const [notFound, setNotFound] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   const fetchData = useCallback(async () => {
@@ -54,7 +54,6 @@ export default function ScheduleBlock({ stationId }: Props) {
       setData(res);
     } catch (e: any) {
       if (e?.response?.status === 404) {
-        // База вернула 404 - значит, для этой станции нет данных
         setNotFound(true);
       } else if (e?.message === 'Network Error') {
         setError('Не удалось связаться с сервером. Проверьте интернет.');
@@ -104,12 +103,6 @@ export default function ScheduleBlock({ stationId }: Props) {
     const iconColor = TYPE_COLOR[item.train_type ?? 'local'] ?? GRAY;
     const iconTextColor = item.train_type === 'mcd' ? '#1C1C1E' : '#FFFFFF';
 
-    const platformParts = [
-      item.track_number ? `Путь ${item.track_number}` : null,
-      item.platform_number ? `Пл ${item.platform_number}` : null,
-    ].filter(Boolean);
-    const platformText = platformParts.join(' · ');
-
     return (
       <View key={item.trip_id + item.departure_iso} style={[styles.row, { borderBottomColor: theme.border }]}>
         <View style={styles.badge}>
@@ -130,11 +123,23 @@ export default function ScheduleBlock({ stationId }: Props) {
               {isSoon ? 'отправляется' : `через ${formatMinutes(minutes)}`}
             </Text>
 
-            {platformText ? (
-              <Text style={[styles.metaRight, { color: theme.textMuted }]} numberOfLines={1}>
-                {platformText}
-              </Text>
-            ) : null}
+            {/* БЕЙДЖИ ПЛАТФОРМЫ И ПУТИ */}
+            <View style={styles.platformContainer}>
+              {item.platform_number && (
+                <View style={[styles.platformBadge, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <Text style={[styles.badgeText, { color: theme.textMuted }]}>
+                    Пл {item.platform_number}
+                  </Text>
+                </View>
+              )}
+              {item.track_number && (
+                <View style={[styles.platformBadge, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                  <Text style={[styles.badgeText, { color: theme.textMuted }]}>
+                    Путь {item.track_number}
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
         </View>
       </View>
@@ -167,7 +172,6 @@ export default function ScheduleBlock({ stationId }: Props) {
             </TouchableOpacity>
           )}
 
-          {/* ЕСЛИ ДАННЫХ НЕТ, ПОКАЗЫВАЕМ АККУРАТНЫЙ ТЕКСТ */}
           {notFound && (
             <Text style={[styles.empty, { color: theme.textMuted }]}>
               Расписание для этой станции пока не загружено.
@@ -245,9 +249,26 @@ const styles = StyleSheet.create({
   line1: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 3 },
   route: { fontSize: 14.5, fontWeight: '700', flexShrink: 1, marginRight: 8 },
   timeBold: { fontSize: 16, fontWeight: '700' },
-  line2: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  line2: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, // изменил baseline на center для ровных бейджей
   metaLeft: { fontSize: 12, fontWeight: '400', flexShrink: 1, marginRight: 8 },
-  metaRight: { fontSize: 12, fontWeight: '400', flexShrink: 0 },
+  
+  // Новые стили для платформ и путей
+  platformContainer: {
+    flexDirection: 'row',
+    gap: 6,
+    flexShrink: 0,
+  },
+  platformBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  
   errorBox: { paddingVertical: 16, paddingHorizontal: 14, alignItems: 'center' },
   errorText: { fontSize: 13, marginBottom: 6, textAlign: 'center' },
   retryText: { fontSize: 13, fontWeight: '600' },
