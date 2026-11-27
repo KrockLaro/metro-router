@@ -1,4 +1,4 @@
-CREATE TABLE schedules (
+CREATE TABLE IF NOT EXISTS schedules (
     id              BIGSERIAL PRIMARY KEY,
     station_id      TEXT        NOT NULL,
     line_id         TEXT        NOT NULL,

@@ -1,9 +1,16 @@
 @echo off
 REM Обёртка для Task Scheduler'а. Запускает daily_refresh.
-REM Логи — в backend\logs\daily_refresh.log
-
 setlocal
 cd /d "%~dp0.."
-call .venv\Scripts\activate.bat
-python -m scripts.daily_refresh
+
+REM Проверяем, есть ли виртуальное окружение .venv
+if exist ".venv\Scripts\python.exe" (
+    set "PYTHON_EXE=%~dp0..\.venv\Scripts\python.exe"
+) else (
+    REM Если .venv нет, используем глобальный Python, который мы установили
+    set "PYTHON_EXE=C:\Users\user\AppData\Local\Programs\Python\Python313\python.exe"
+)
+
+REM Запускаем скрипт напрямую через найденный Python
+"%PYTHON_EXE%" -m scripts.daily_refresh
 exit /b %ERRORLEVEL%

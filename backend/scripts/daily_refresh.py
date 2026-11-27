@@ -7,7 +7,7 @@ import os
 import sys
 from datetime import datetime, date, time
 from pathlib import Path
-
+import sys
 import httpx
 from dotenv import load_dotenv
 load_dotenv()
@@ -87,7 +87,7 @@ async def refresh_direction(direction_id: str) -> int:
 
 
 async def upload_to_cloud() -> None:
-    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady."""
+    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady ЧАНКАМИ."""
     log.info("=" * 70)
     log.info("Начинаю выгрузку данных в облако Cloady...")
     
@@ -99,7 +99,6 @@ async def upload_to_cloud() -> None:
         log.warning("Нет данных в таблице schedules для отправки.")
         return
 
-    # Функция для безопасного экранирования строк в SQL
     def esc(val):
         if val is None: return "NULL"
         if isinstance(val, str): return "'" + val.replace("'", "''") + "'"
@@ -107,36 +106,47 @@ async def upload_to_cloud() -> None:
         if isinstance(val, time): return f"'{val.isoformat()}'"
         return str(val)
 
-    # Формируем SQL дамп (сначала очищаем, потом вставляем)
-    sql_statements = ["TRUNCATE TABLE schedules CASCADE;"]
-    
-    # Получаем названия колонок
     columns = rows[0].keys()
     cols_str = ", ".join(columns)
     
-    for row in rows:
-        vals = ", ".join(esc(v) for v in row.values())
-        sql_statements.append(f"INSERT INTO schedules ({cols_str}) VALUES ({vals});")
-        
-    sql_dump = "\n".join(sql_statements)
-    log.info(f"Сформирован SQL-дамп на {len(rows)} строк. Отправка на сервер...")
+    # Разбиваем на чанки по 5000 строк
+    chunk_size = 5000
+    total_rows = len(rows)
+    log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
 
-    # Адрес вашего Cloady и токен
     url = os.getenv("CLOUD_SYNC_URL", "https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db")
     token = os.getenv("SYNC_TOKEN", "super_secret_password_123")
 
-    async with httpx.AsyncClient() as client:
-        try:
-            resp = await client.post(
-                url, 
-                json={"sql_dump": sql_dump}, 
-                headers={"x-sync-token": token}, 
-                timeout=180.0  # Ждем до 3 минут, если база большая
-            )
-            resp.raise_for_status()
-            log.info("✅ Данные успешно отправлены в облако Cloady!")
-        except Exception as e:
-            log.error(f"❌ Ошибка отправки в облако: {e}")
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        for i in range(0, total_rows, chunk_size):
+            chunk = rows[i:i + chunk_size]
+            sql_statements = []
+            
+            # В самом первом чанке очищаем таблицу
+            if i == 0:
+                sql_statements.append("TRUNCATE TABLE schedules CASCADE;")
+
+            for row in chunk:
+                vals = ", ".join(esc(v) for v in row.values())
+                sql_statements.append(f"INSERT INTO schedules ({cols_str}) VALUES ({vals});")
+
+            sql_dump = "\n".join(sql_statements)
+            
+            try:
+                log.info(f"Отправка чанка {i//chunk_size + 1} из {(total_rows-1)//chunk_size + 1}...")
+                resp = await client.post(
+                    url, 
+                    json={"sql_dump": sql_dump}, 
+                    headers={"x-sync-token": token}, 
+                )
+                if resp.status_code != 200:
+                    log.error(f"❌ Сервер вернул ошибку {resp.status_code}: {resp.text}")
+                    return
+            except Exception as e:
+                log.error(f"❌ Сетевая ошибка при отправке: {e}")
+                return
+
+    log.info("✅ Данные успешно отправлены в облако Cloady!")
 
 
 async def main() -> None:
@@ -206,4 +216,7 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+   if sys.platform == 'win32':
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+        
+asyncio.run(main())
