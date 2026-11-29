@@ -69,14 +69,20 @@ def health_check():
     return {"status": "ok", "service": "metro-router-api"}
 
 @app.get("/admin/stats")
-async def get_stats():
+async def get_stats(station_id: str = None):
     pool = get_pool()
     if not pool:
         return {"error": "Pool not initialized"}
     async with pool.acquire() as conn:
         total = await conn.fetchval("SELECT COUNT(*) FROM schedules")
         stations = await conn.fetchval("SELECT COUNT(DISTINCT station_id) FROM schedules")
-    return {"total_rows": total, "unique_stations": stations}
+        res = {"total_rows": total, "unique_stations": stations}
+        
+        if station_id:
+            count = await conn.fetchval("SELECT COUNT(*) FROM schedules WHERE station_id = $1", station_id)
+            res["specific_station"] = {"id": station_id, "count": count}
+            
+    return res
 
 # --- НОВЫЙ ЭНДПОИНТ ДЛЯ СИНХРОНИЗАЦИИ С ЛОКАЛЬНЫМ КОМПЬЮТЕРОМ ---
 @app.post("/admin/sync-db")
