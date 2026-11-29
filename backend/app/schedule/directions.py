@@ -133,7 +133,7 @@ DIRECTIONS: dict[str, dict] = {
         "kiyevskoye": {
         "name": "Киевское",
         "stations": [
-            "m_kiev", "poklonnaya", "minskaya", "matveevskaya", "aminievskaya",
+            "m_kiev", "kutuzovskaya_4", "poklonnaya", "minskaya", "matveevskaya", "aminievskaya",
             "ochakovo", "meshcherskaya", "solnechnaya", "peredelkino",
             "michurinets", "vnukovo", "lesnoy_gorodok", "tolstopaltsevo",
             "kokoshkino", "sanino", "krekshino", "pobeda", "aprelevka",
@@ -220,6 +220,6 @@ WEEKLY_ROTATION: dict[int, list[str]] = {
     2: ["leningradskoye"],                          # Ср
     3: ["gorkovskoye", "kiyevskoye",],              # Чт
     4: ["yaroslavskoye", "paveletskoye"],           # Пт
-    5: ["kazanskoye"],                              # Сб
-    6: [],                                          # Вс
+    5: [],                                          # Сб
+    6: ["kazanskoye"],                              # Вс
 }
