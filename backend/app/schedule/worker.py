@@ -84,9 +84,17 @@ def classify_train(number: str, origin: str, destination: str) -> str:
     n = (number or "").strip()
     route = f"{origin} {destination}".lower()
 
-    if "аэропорт" in route:
+    # Домодедово: аэроэкспресс только если номер на 7. Остальное — обычные.
+    if "аэропорт домодедово" in route:
+        if n.startswith("7"):
+            return "aeroexpress"
+        return "local"
+
+    # Шереметьево и Внуково: там всегда аэроэкспрессы
+    if "аэропорт шереметьево" in route or "аэропорт внуково" in route:
         return "aeroexpress"
 
+    # МЦД (номера на 7, но идут между направлениями)
     if n.startswith("7"):
         dir_origin = _NAME_TO_DIR.get((origin or "").lower())
         dir_dest = _NAME_TO_DIR.get((destination or "").lower())

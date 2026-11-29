@@ -68,6 +68,15 @@ except Exception as e:
 def health_check():
     return {"status": "ok", "service": "metro-router-api"}
 
+@app.get("/admin/stats")
+async def get_stats():
+    pool = get_pool()
+    if not pool:
+        return {"error": "Pool not initialized"}
+    async with pool.acquire() as conn:
+        total = await conn.fetchval("SELECT COUNT(*) FROM schedules")
+        stations = await conn.fetchval("SELECT COUNT(DISTINCT station_id) FROM schedules")
+    return {"total_rows": total, "unique_stations": stations}
 
 # --- НОВЫЙ ЭНДПОИНТ ДЛЯ СИНХРОНИЗАЦИИ С ЛОКАЛЬНЫМ КОМПЬЮТЕРОМ ---
 @app.post("/admin/sync-db")
@@ -90,3 +99,4 @@ async def sync_db(payload: SyncPayload, x_sync_token: Optional[str] = Header(Non
     except Exception as e:
         log.exception("Ошибка синхронизации БД")
         raise HTTPException(status_code=500, detail=str(e))
+

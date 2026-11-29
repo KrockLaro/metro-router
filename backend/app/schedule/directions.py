@@ -22,7 +22,7 @@ DIRECTIONS: dict[str, dict] = {
     "belorusskoye": {
         "name": "Белорусское",
         "stations": [
-            "m_bel", "begovaya", "testovskaya", "fili", "slavyansky_bulvar",
+            "m_bel", "begovaya", "testovskaya", "kutuzovskaya_4", "fili", "slavyansky_bulvar",
             "kuntsevskaya", "rabochiy_poselok", "setun", "nemchinovka", "skolkovo",
             "bakovka", "odintsovo", "otradnoe", "pionerskaya", "perhushkovo",
             "zdravnitsa", "zhavoronki", "dachnoe", "malye_vyazemy", "golitsyno",
@@ -97,24 +97,24 @@ DIRECTIONS: dict[str, dict] = {
         "stations": [
             "m_kaz", "elektrozavodskaya", "sortirovochnaya", "aviamotornaya",
             "andronovka", "perovo", "plyushchevo", "veshnyaki", "vykhino",
-            "kosino", "ukhtomskaya", "lyubertsy_1",
+            "kosino", "ukhtomskaya", "lyubertsy1",
             "panki", "tomilino", "kraskovo", "malakhovka", "udelnaya",
-            "bykovo", "ilinskaya", "otdykh", "kratovo", "eseninskaya",
-            "fabrichnaya", "ramenskoe", "ippodrom", "sovkhoz", "zagornovo",
+            "bykovo", "ilyinskaya", "otdykh", "kratovo", "eseninskaya",
+            "fabrichnaya", "ramenskoye", "ippodrom", "sovkhoz", "zagornovo",
             "bronnitsy", "raduga", "tsibino_63", "beloozerskaya", "faustovo",
             "zolotovo", "vinogradovo", "konobeevo", "trofimovo_84", "km88",
             "voskresensk", "lopatino", "shifernaya", "ilyinsky_pogost",
             "tsemgigant", "peski", "konev_bor", "khoroshevo", "amerevo_113",
             "kolomna", "golutvin", "shchurovo", "chyornaya", "semyonovsky",
             "lukhovitsy", "km142", "podlipki_kaz", "fruktovaya", "alpatyevo",
-            "ozyory", "slyomy", "divovo", "istodniki", "km179", "rybnoe",
+            "ozyory", "slyomy", "divovo", "istodniki", "km179", "rybnoye",
             "khodynino", "depo_ryazan", "ryazan_sort", "km187", "km189",
             "nedostoevo", "dyagilevo", "lagerny", "ryazan_2", "ryazan_1",
             # Казанский ход
-            "lyubertsy_2", "korenyovo", "ovrazhki", "rodniki",
-            "vyalki", "khripan", "km41", "donino", "igumnovo_49", "km52",
-            "grigorovo", "gzhelskie_istochniki_55", "gzhel", "ignatyevo",
-            "kuzyaevo", "shevlyagino", "smolevo", "antsiferovo", "podosinki",
+            "lyubertsy2", "korenyovo", "ovrazhki", "rodniki",
+            "vyalki", "khripan", "km41_kaz", "donino", "igumnovo_49", "km52",
+            "grigorovo", "gzhel_istochniki_55", "gzhel", "ignatyevo",
+            "kuzyayevo", "shevlyagino", "smolevo", "antsiferovo", "podosinki",
             "kurovskaya", "lokomotivnoe_depo_90", "belivo", "avsyunino",
             "zapolitsy", "zaputnaya", "shaturtorf", "shatura", "botino",
             "krivandino", "tugolesye", "voymezhny",
@@ -123,14 +123,14 @@ DIRECTIONS: dict[str, dict] = {
             # Линия в Озёры
             "bachmanovo", "proezd_stankostroiteley_6", "sychyovo",
             "lystsevskaya", "posyolok_lesnoy_18", "karasyovo",
-            "kudryavtsevo", "danilovskaya", "kholmy_30", "km38",
+            "kudryavtsevo", "danilovskaya", "kholmy_30", "km38_kaz",
             # Линия в Рязановку
             "osanovo", "km15_kaz", "pozhoga", "km29_kaz",
             "barmino", "sazonovo", "km47_kaz", "ryazanovka",
         ],
         "line_id": "kaz",
     },
-        "kiyevskoye": {
+    "kiyevskoye": {
         "name": "Киевское",
         "stations": [
             "m_kiev", "kutuzovskaya_4", "poklonnaya", "minskaya", "matveevskaya", "aminievskaya",
@@ -196,7 +196,7 @@ DIRECTIONS: dict[str, dict] = {
         "name": "Павелецкое",
         "stations": [
             "m_pav", "derbenevskaya", "tulskaya", "varshavskaya",
-            "verhnie_kotly", "nagatinskaya", "kolomenskoye", "chertanovo",
+            "verhnie_kotly", "nagatinskaya", "chertanovo",
             "biryulyovo_tov", "biryulyovo_pass", "bulatnikovo",
             "rastorguevo", "kalinina", "leninskaya", "km32",
             "domodedovo", "aviacionnaya", "kosmos",
@@ -218,8 +218,8 @@ WEEKLY_ROTATION: dict[int, list[str]] = {
     0: ["savyolovskoye", "belorusskoye"],           # Пн
     1: ["kurskoye", "rizhskoye"],                   # Вт
     2: ["leningradskoye"],                          # Ср
-    3: ["gorkovskoye", "kiyevskoye",],              # Чт
+    3: ["gorkovskoye", "kiyevskoye"],               # Чт
     4: ["yaroslavskoye", "paveletskoye"],           # Пт
-    5: [],                                          # Сб
+    5: [],                                          # Сб (пусто)
     6: ["kazanskoye"],                              # Вс
 }
