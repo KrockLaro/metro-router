@@ -153,50 +153,27 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         
         if mcd_line:
             train_type = "mcd"
-            # 2. Считаем направление для сквозного поезда
             sides = MCD_SIDES[mcd_line]
             if o_id in sides['A'] and d_id in sides['B']:
-                # Едем из А в В (например, Лобня -> Одинцово)
                 direction = "to_moscow" if station_id in sides['A'] else "from_moscow"
             elif o_id in sides['B'] and d_id in sides['A']:
-                # Едем из В в А (например, Одинцово -> Лобня)
                 direction = "to_moscow" if station_id in sides['B'] else "from_moscow"
         
+        # 2. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
+        if "Домодедово" in r["destination"] or "Домодедово" in r["origin"]:
+            num_str = str(r["train_number"]).strip()
+            if num_str.startswith("7"):
+                train_type = "aeroexpress"
+            else:
+                # Если номер не на 7 (например, 6ХХХ), значит это обычная электричка, 
+                # даже если Яндекс ошибочно поставил ей тип aeroexpress
+                train_type = "local" if train_type == "aeroexpress" else train_type
+
         # 3. Для остальных поездов проверяем наличие Москвы в маршруте
         if "Москва" in r["destination"]:
             direction = "to_moscow"
         elif "Москва" in r["origin"]:
             direction = "from_moscow"
-        # ---------------------------------------------------
-
-        item = {
-            "trip_id": f"{r['thread_uid']}_{r['departure'].isoformat()}",
-            "thread_uid": r["thread_uid"],
-            "train_number": r["train_number"],
-            "train_type": train_type,
-            "origin": r["origin"],
-            "destination": r["destination"],
-            "route_name": f"{_short(r['origin'])} — {_short(r['destination'])}",
-            "departure_time": r["departure"].strftime("%H:%M"),
-            "departure_iso": _combine_today_msk(r["departure"]),
-            "minutes_until": int(r["minutes"] or 0),
-            "platform_number": platform_num,
-            "track_number": track_num,
-        }
-
-        if direction == "to_moscow" and len(to_moscow) < limit:
-            to_moscow.append(item)
-        elif direction == "from_moscow" and len(from_moscow) < limit:
-            from_moscow.append(item)
-
-        if len(to_moscow) >= limit and len(from_moscow) >= limit:
-            break
-
-    return {
-        "station_id": station_id,
-        "to_moscow": to_moscow,
-        "from_moscow": from_moscow,
-    }
 
 
 def _combine_today_msk(t) -> str:
