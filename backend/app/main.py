@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException
+from fastapi import Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -86,7 +87,7 @@ async def get_stats(station_id: str = None):
 
 # --- НОВЫЙ ЭНДПОИНТ ДЛЯ СИНХРОНИЗАЦИИ С ЛОКАЛЬНЫМ КОМПЬЮТЕРОМ ---
 @app.post("/admin/sync-db")
-async def sync_db(payload: SyncPayload, x_sync_token: Optional[str] = Header(None)):
+async def sync_db(request: Request, x_sync_token: Optional[str] = Header(None)):
     if x_sync_token != SECRET_TOKEN:
         raise HTTPException(status_code=403, detail="Доступ запрещен. Неверный токен.")
 
@@ -95,14 +96,35 @@ async def sync_db(payload: SyncPayload, x_sync_token: Optional[str] = Header(Non
         raise HTTPException(status_code=500, detail="Пул БД не инициализирован")
 
     try:
-        log.info("Начинаю выполнение SQL-дампа из локальной базы...")
+        body = await request.json()
+        records = body.get("records", [])
+        truncate = body.get("truncate", False)
+        
+        if not records:
+            return {"status": "ok", "message": "Нет данных"}
+
+        # Имена колонок берем из ключей первого словаря
+        columns = list(records[0].keys())
+        # Преобразуем список словарей в список кортежей для COPY
+        tuples = [tuple(r[c] for c in columns) for r in records]
+
+        log.info(f"Получено {len(tuples)} строк. Начинаю запись через COPY...")
+
         async with pool.acquire() as conn:
             async with conn.transaction():
-                # Выполняем весь SQL разом
-                await conn.execute(payload.sql_dump)
-        log.info("База данных в облаке успешно обновлена.")
-        return {"status": "success", "message": "База данных успешно обновлена!"}
+                # Очищаем таблицу, если сервер прислал такой флаг
+                if truncate:
+                    await conn.execute("TRUNCATE TABLE schedules RESTART IDENTITY CASCADE")
+                
+                # СУПЕР-БЫСТРАЯ ВСТАВКА (Binary COPY)
+                await conn.copy_records_to_table(
+                    'schedules',
+                    records=tuples,
+                    columns=columns
+                )
+                
+        log.info(f"✅ Успешно вставлено {len(tuples)} строк через COPY.")
+        return {"status": "success", "message": f"Вставлено {len(tuples)} строк"}
     except Exception as e:
         log.exception("Ошибка синхронизации БД")
         raise HTTPException(status_code=500, detail=str(e))
-
