@@ -106,29 +106,41 @@ async def upload_to_cloud() -> None:
         if isinstance(val, time): return f"'{val.isoformat()}'"
         return str(val)
 
-    columns = rows[0].keys()
-    cols_str = ", ".join(columns)
-    
-    # Разбиваем на чанки по 5000 строк
-    chunk_size = 5000
-    total_rows = len(rows)
-    log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
-
     url = os.getenv("CLOUD_SYNC_URL", "https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db")
     token = os.getenv("SYNC_TOKEN", "super_secret_password_123")
 
-    async with httpx.AsyncClient(timeout=60.0) as client:
+    async with httpx.AsyncClient(timeout=120.0) as client:
+        # 1. Сначала отдельно очищаем таблицу на сервере (чтобы не пихать это в чанки)
+        try:
+            log.info("Очистка таблицы на сервере...")
+            resp = await client.post(url, json={"sql_dump": "TRUNCATE TABLE schedules CASCADE;"}, headers={"x-sync-token": token})
+            if resp.status_code != 200:
+                log.error(f"❌ Ошибка очистки: {resp.text}")
+                return
+        except Exception as e:
+            log.error(f"❌ Сетевая ошибка при очистке: {e}")
+            return
+
+        # 2. Отправляем данные чанками по 1000 строк
+        columns = rows[0].keys()
+        cols_str = ", ".join(columns)
+        chunk_size = 1000 
+        total_rows = len(rows)
+        
+        log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
+
         for i in range(0, total_rows, chunk_size):
             chunk = rows[i:i + chunk_size]
             sql_statements = []
             
-            # В самом первом чанке очищаем таблицу
-            if i == 0:
-                sql_statements.append("TRUNCATE TABLE schedules CASCADE;")
-
             for row in chunk:
                 vals = ", ".join(esc(v) for v in row.values())
-                sql_statements.append(f"INSERT INTO schedules ({cols_str}) VALUES ({vals});")
+                # Добавляем ON CONFLICT, чтобы избежать дублей, если чанк пришлось переотправить
+                sql_statements.append(
+                    f"INSERT INTO schedules ({cols_str}) VALUES ({vals}) "
+                    f"ON CONFLICT (station_id, thread_uid, departure) DO UPDATE SET "
+                    f"days_mask = EXCLUDED.days_mask, fetched_at = EXCLUDED.fetched_at;"
+                )
 
             sql_dump = "\n".join(sql_statements)
             
@@ -140,13 +152,12 @@ async def upload_to_cloud() -> None:
                     headers={"x-sync-token": token}, 
                 )
                 if resp.status_code != 200:
-                    log.error(f"❌ Сервер вернул ошибку {resp.status_code}: {resp.text}")
-                    return
+                    log.error(f"❌ Сервер вернул ошибку {resp.status_code} на чанке {i//chunk_size + 1}: {resp.text}")
+                    # Не делаем return, пытаемся спасти остальные данные
             except Exception as e:
-                log.error(f"❌ Сетевая ошибка при отправке: {e}")
-                return
+                log.error(f"❌ Сетевая ошибка на чанке {i//chunk_size + 1}: {e}")
 
-    log.info("✅ Данные успешно отправлены в облако Cloady!")
+    log.info("✅ Процесс выгрузки завершен (проверьте логи выше на наличие ошибок)!")
 
 
 async def main() -> None:

@@ -108,7 +108,16 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
     now = datetime.now(MSK)
     now_time = now.time()
     wd = now.weekday()
-    weekday_bit = 1 << (0 if wd < 5 else wd)
+    
+    # ФИКС: Явное определение маски дней недели
+    # Так как worker.py сохраняет будние дни с маской Понедельника (1),
+    # мы должны искать по этой маске во все будние дни.
+    if wd < 5:
+        weekday_bit = 1    # Понедельник (бит 0) для Пн-Пт
+    elif wd == 5:
+        weekday_bit = 32   # Суббота (бит 5)
+    else:
+        weekday_bit = 64   # Воскресенье (бит 6)
 
     pool = get_pool()
     async with pool.acquire() as conn:
