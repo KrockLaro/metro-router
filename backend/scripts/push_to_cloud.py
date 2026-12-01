@@ -3,6 +3,7 @@ import asyncio
 import os
 import sys
 import logging
+import datetime
 
 import httpx
 from dotenv import load_dotenv
@@ -13,6 +14,16 @@ from app.db.pool import init_pool, close_pool, get_pool
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
 log = logging.getLogger("push_to_cloud")
+
+# <--- ДОБАВЛЕНО: Функция для конвертации дат и времени в строки
+def serialize_row(row):
+    new_row = {}
+    for k, v in row.items():
+        if isinstance(v, (datetime.datetime, datetime.date, datetime.time)):
+            new_row[k] = v.isoformat()
+        else:
+            new_row[k] = v
+    return new_row
 
 
 async def push_data():
@@ -31,14 +42,14 @@ async def push_data():
         try:
             pool = get_pool()
             async with pool.acquire() as conn:
-                # Получаем данные и сразу конвертируем в список словарей
-                records = [dict(r) for r in await conn.fetch("SELECT * FROM schedules")]
+                raw_records = await conn.fetch("SELECT * FROM schedules")
+                # <--- ИСПОЛЬЗУЕМ ФУНКЦИЮ ОЧИСТКИ ЗДЕСЬ
+                records = [serialize_row(dict(r)) for r in raw_records]
                 
             if not records:
                 log.warning("В локальной таблице schedules нет данных.")
                 return
 
-            # Отправляем чанками по 5000 строк (JSON быстрее и легче SQL)
             chunk_size = 5000
             total_rows = len(records)
             total_chunks = (total_rows - 1) // chunk_size + 1
@@ -47,7 +58,6 @@ async def push_data():
             for i in range(0, total_rows, chunk_size):
                 chunk = records[i:i + chunk_size]
                 
-                # Очищаем таблицу только в самом первом чанке
                 payload = {
                     "truncate": (i == 0),
                     "records": chunk

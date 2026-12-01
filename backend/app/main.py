@@ -2,6 +2,7 @@ import os
 import logging
 from contextlib import asynccontextmanager
 from typing import Optional
+from datetime import datetime, time
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi import Request
@@ -103,20 +104,35 @@ async def sync_db(request: Request, x_sync_token: Optional[str] = Header(None)):
         if not records:
             return {"status": "ok", "message": "Нет данных"}
 
-        # Имена колонок берем из ключей первого словаря
         columns = list(records[0].keys())
-        # Преобразуем список словарей в список кортежей для COPY
-        tuples = [tuple(r[c] for c in columns) for r in records]
+        
+        tuples = []
+        for r in records:
+            row_vals = []
+            for c in columns:
+                val = r[c]
+                if val is not None:
+                    if c in ('departure', 'arrival'):
+                        # Превращаем строку "HH:MM:SS" обратно во время
+                        row_vals.append(time.fromisoformat(val))
+                    elif c == 'fetched_at':
+                        # Обрабатываем возможный суффикс 'Z' для совместимости
+                        if val.endswith('Z'):
+                            val = val[:-1] + '+00:00'
+                        row_vals.append(datetime.fromisoformat(val))
+                    else:
+                        row_vals.append(val)
+                else:
+                    row_vals.append(None)
+            tuples.append(tuple(row_vals))
 
         log.info(f"Получено {len(tuples)} строк. Начинаю запись через COPY...")
 
         async with pool.acquire() as conn:
             async with conn.transaction():
-                # Очищаем таблицу, если сервер прислал такой флаг
                 if truncate:
                     await conn.execute("TRUNCATE TABLE schedules RESTART IDENTITY CASCADE")
                 
-                # СУПЕР-БЫСТРАЯ ВСТАВКА (Binary COPY)
                 await conn.copy_records_to_table(
                     'schedules',
                     records=tuples,
