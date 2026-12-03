@@ -87,7 +87,7 @@ async def refresh_direction(direction_id: str) -> int:
 
 
 async def upload_to_cloud() -> None:
-    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady ЧАНКАМИ."""
+    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady."""
     log.info("=" * 70)
     log.info("Начинаю выгрузку данных в облако Cloady...")
     
@@ -99,65 +99,51 @@ async def upload_to_cloud() -> None:
         log.warning("Нет данных в таблице schedules для отправки.")
         return
 
-    def esc(val):
-        if val is None: return "NULL"
-        if isinstance(val, str): return "'" + val.replace("'", "''") + "'"
-        if isinstance(val, (datetime, date)): return f"'{val.isoformat()}'"
-        if isinstance(val, time): return f"'{val.isoformat()}'"
-        return str(val)
+    # Функция для конвертации asyncpg.Record в обычный dict с ISO-форматом дат
+    def row_to_dict(row):
+        d = dict(row)
+        for k, v in d.items():
+            if isinstance(v, (datetime, date)):
+                d[k] = v.isoformat()
+            elif isinstance(v, time):
+                d[k] = v.isoformat()
+        return d
 
     url = os.getenv("CLOUD_SYNC_URL", "https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db")
     token = os.getenv("SYNC_TOKEN", "super_secret_password_123")
 
+    chunk_size = 5000
+    total_rows = len(rows)
+    log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
+
     async with httpx.AsyncClient(timeout=120.0) as client:
-        # 1. Сначала отдельно очищаем таблицу на сервере (чтобы не пихать это в чанки)
-        try:
-            log.info("Очистка таблицы на сервере...")
-            resp = await client.post(url, json={"sql_dump": "TRUNCATE TABLE schedules CASCADE;"}, headers={"x-sync-token": token})
-            if resp.status_code != 200:
-                log.error(f"❌ Ошибка очистки: {resp.text}")
-                return
-        except Exception as e:
-            log.error(f"❌ Сетевая ошибка при очистке: {e}")
-            return
-
-        # 2. Отправляем данные чанками по 1000 строк
-        columns = rows[0].keys()
-        cols_str = ", ".join(columns)
-        chunk_size = 1000 
-        total_rows = len(rows)
-        
-        log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
-
         for i in range(0, total_rows, chunk_size):
             chunk = rows[i:i + chunk_size]
-            sql_statements = []
             
-            for row in chunk:
-                vals = ", ".join(esc(v) for v in row.values())
-                # Добавляем ON CONFLICT, чтобы избежать дублей, если чанк пришлось переотправить
-                sql_statements.append(
-                    f"INSERT INTO schedules ({cols_str}) VALUES ({vals}) "
-                    f"ON CONFLICT (station_id, thread_uid, departure) DO UPDATE SET "
-                    f"days_mask = EXCLUDED.days_mask, fetched_at = EXCLUDED.fetched_at;"
-                )
-
-            sql_dump = "\n".join(sql_statements)
+            # Превращаем строки в список словарей
+            records = [row_to_dict(r) for r in chunk]
+            
+            # В самом первом чанке просим сервер очистить таблицу перед вставкой
+            truncate_flag = (i == 0)
+            
+            payload = {
+                "records": records,
+                "truncate": truncate_flag
+            }
             
             try:
                 log.info(f"Отправка чанка {i//chunk_size + 1} из {(total_rows-1)//chunk_size + 1}...")
                 resp = await client.post(
                     url, 
-                    json={"sql_dump": sql_dump}, 
+                    json=payload, 
                     headers={"x-sync-token": token}, 
                 )
                 if resp.status_code != 200:
-                    log.error(f"❌ Сервер вернул ошибку {resp.status_code} на чанке {i//chunk_size + 1}: {resp.text}")
-                    # Не делаем return, пытаемся спасти остальные данные
+                    log.error(f"❌ Сервер вернул ошибку {resp.status_code}: {resp.text}")
             except Exception as e:
                 log.error(f"❌ Сетевая ошибка на чанке {i//chunk_size + 1}: {e}")
 
-    log.info("✅ Процесс выгрузки завершен (проверьте логи выше на наличие ошибок)!")
+    log.info("✅ Процесс выгрузки завершен!")
 
 
 async def main() -> None:
