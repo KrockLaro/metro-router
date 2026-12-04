@@ -18,7 +18,8 @@ module.exports = {
   },
   devices: {
     simulator: { type: 'ios.simulator', device: { type: 'iPhone 15' } },
-    emulator: { type: 'android.emulator', device: { avdName: 'Pixel_7_API_34' } },
+    // ИЗМЕНЕНО: Теперь имя совпадает с тем, что создает GitHub Actions
+    emulator: { type: 'android.emulator', device: { avdName: 'Pixel_5_API_30' } },
   },
   configurations: {
     'ios.sim.debug': { device: 'simulator', app: 'ios.debug' },

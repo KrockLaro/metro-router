@@ -29,9 +29,12 @@
     "react-native-svg": "15.2.0"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/react": "~18.2.79",
     "@types/react-native": "~0.73.0",
     "detox": "^20.51.4",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
     "typescript": "~5.3.3"
   },
   "private": true
