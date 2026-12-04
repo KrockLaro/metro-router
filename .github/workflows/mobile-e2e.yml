@@ -18,7 +18,9 @@ jobs:
           
       - run: cd mobile && npm ci
       
-      # Кэшируем Pods (CocoaPods) для iOS, чтобы не качать заново
+      # iOS тоже требует генерации нативных папок
+      - run: cd mobile && npx expo prebuild --platform ios --no-install
+      
       - uses: actions/cache@v3
         with:
           path: mobile/ios/Pods
@@ -45,7 +47,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
           
-      # Кэшируем Gradle, чтобы сборка Android проходила быстрее
       - uses: actions/cache@v3
         with:
           path: |
@@ -57,14 +58,12 @@ jobs:
             
       - run: cd mobile && npm ci
 
-      # 1. Включаем аппаратное ускорение (KVM) — КРИТИЧЕСКИ ВАЖНО
       - name: Enable KVM group perms
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # 2. Запускаем эмулятор
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -75,6 +74,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            # ВОТ ЗДЕСЬ ГЛАВНЫЙ ФИКС: команды объединены через && в одну строку
+            # Генерируем папку android перед сборкой
+            cd mobile && npx expo prebuild --platform android --no-install
             cd mobile && npx detox build -c android.emu.debug
             cd mobile && npx detox test -c android.emu.debug --headless
