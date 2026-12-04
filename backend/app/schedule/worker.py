@@ -157,10 +157,62 @@ def _nearest_weekday(target: int) -> date:
     return today + timedelta(days=delta)
 
 
-def coverage_dates() -> list[date]:
-    """3 даты, покрывающие будни, субботу и воскресенье."""
-    dates = {_nearest_weekday(0), _nearest_weekday(5), _nearest_weekday(6)}
-    return sorted(dates)
+# В worker.py
+
+def coverage_dates() -> list[tuple[date, int]]:
+    """Возвращает дату и маску дней, которую нужно применить."""
+    # Будни: Пн-Пт (биты 0,1,2,3,4 = 1+2+4+8+16 = 31)
+    weekdays_mask = 0b0011111 # 31
+    # Суббота: бит 5 (32)
+    saturday_mask = 1 << 5
+    # Воскресенье: бит 6 (64)
+    sunday_mask = 1 << 6
+    
+    return [
+        (_nearest_weekday(0), weekdays_mask), # Берем понедельник, ставим маску на всю неделю
+        (_nearest_weekday(5), saturday_mask),
+        (_nearest_weekday(6), sunday_mask),
+    ]
+
+def _parse_one_item(item: dict, station_id: str, line_id: str, on_date: date, forced_mask: int = None) -> dict | None:
+    # ... (верхняя часть без изменений) ...
+    return {
+        # ...
+        "days_mask": forced_mask if forced_mask is not None else (1 << on_date.weekday()),
+        # ...
+    }
+
+async def fetch_one_station_multi_day(
+    ctx, station_id: str, line_id: str, on_dates: list[tuple[date, int]]
+) -> int:
+    yandex_code = YANDEX_STATION_CODES.get(station_id)
+    if not yandex_code:
+        return 0
+
+    by_uid: dict[str, dict] = {}
+
+    for on_date, forced_mask in on_dates: # <-- Распаковываем кортеж
+        try:
+            payload = await fetch_station_schedule(yandex_code, on_date)
+        except QuotaExceeded:
+            raise
+        except Exception:
+            log.exception("Ошибка фетча %s на %s — пропускаю день", station_id, on_date)
+            continue
+
+        for item in payload.get("schedule", []) or []:
+            # Передаем forced_mask в парсер
+            row = _parse_one_item(item, station_id, line_id, on_date, forced_mask=forced_mask)
+            if not row:
+                continue
+            uid = row["thread_uid"]
+            if uid in by_uid:
+                by_uid[uid]["days_mask"] |= row["days_mask"]
+            else:
+                by_uid[uid] = row
+
+    rows = list(by_uid.values())
+    return await upsert_schedule_rows(rows)
 
 
 # ──────────────────────── Парсер ─────────────────────────

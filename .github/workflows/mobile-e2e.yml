@@ -64,7 +64,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # 2. Запускаем эмулятор с правильными настройками
+      # 2. Запускаем эмулятор
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -75,6 +75,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            cd mobile
-            npx detox build -c android.emu.debug
-            npx detox test -c android.emu.debug --headless
+            # ВОТ ЗДЕСЬ ГЛАВНЫЙ ФИКС: команды объединены через && в одну строку
+            cd mobile && npx detox build -c android.emu.debug
+            cd mobile && npx detox test -c android.emu.debug --headless

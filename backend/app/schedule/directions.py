@@ -22,7 +22,7 @@ DIRECTIONS: dict[str, dict] = {
     "belorusskoye": {
         "name": "Белорусское",
         "stations": [
-            "m_bel", "begovaya", "testovskaya", "kutuzovskaya_4", "fili", "slavyansky_bulvar",
+            "m_bel", "begovaya", "testovskaya",  "fili", "slavyansky_bulvar",
             "kuntsevskaya", "rabochiy_poselok", "setun", "nemchinovka", "skolkovo",
             "bakovka", "odintsovo", "otradnoe", "pionerskaya", "perhushkovo",
             "zdravnitsa", "zhavoronki", "dachnoe", "malye_vyazemy", "golitsyno",
