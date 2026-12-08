@@ -65,7 +65,7 @@ async def refresh_direction(direction_id: str) -> int:
         return 0
 
     on_dates = coverage_dates()
-    log.info("Направление '%s' (%s): %d станций, дни %s", d.get("name", direction_id), direction_id, len(stations), [dt.isoformat() for dt in on_dates])
+    log.info("Направление '%s' (%s): %d станций, дни %s", d.get("name", direction_id), direction_id, len(stations), [dt[0].isoformat() for dt in on_dates])
 
     total = 0
     for sid in stations:

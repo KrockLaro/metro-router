@@ -61,6 +61,7 @@ _MCD_HUBS: dict[str, str] = {
     "орехово-зуево":       "gorkovskoye",
 }
 _NAME_TO_DIR.update(_MCD_HUBS)
+
 # Позиция станции в направлении: {lowercased_name: (dir_id, index)}
 _NAME_TO_POSITION: dict[str, tuple[str, int]] = {}
 for _dir_id, _d in DIRECTIONS.items():
@@ -74,9 +75,10 @@ for _dir_id, _d in DIRECTIONS.items():
 for _name, _dir in _VOKZAL_ALIASES.items():
     _NAME_TO_POSITION[_name] = (_dir, 0)
 
-# МЦД-хабы — без индекса, ставим -1 (не найдётся по позиции)
+# МЦД-хабы — без индекса, ставим -1
 for _name, _dir in _MCD_HUBS.items():
     _NAME_TO_POSITION.setdefault(_name, (_dir, -1))
+
 
 # ──────────────────────── Классификация ──────────────────
 def classify_train(number: str, origin: str, destination: str) -> str:
@@ -84,17 +86,14 @@ def classify_train(number: str, origin: str, destination: str) -> str:
     n = (number or "").strip()
     route = f"{origin} {destination}".lower()
 
-    # Домодедово: аэроэкспресс только если номер на 7. Остальное — обычные.
     if "аэропорт домодедово" in route:
         if n.startswith("7"):
             return "aeroexpress"
         return "local"
 
-    # Шереметьево и Внуково: там всегда аэроэкспрессы
     if "аэропорт шереметьево" in route or "аэропорт внуково" in route:
         return "aeroexpress"
 
-    # МЦД (номера на 7, но идут между направлениями)
     if n.startswith("7"):
         dir_origin = _NAME_TO_DIR.get((origin or "").lower())
         dir_dest = _NAME_TO_DIR.get((destination or "").lower())
@@ -105,43 +104,31 @@ def classify_train(number: str, origin: str, destination: str) -> str:
     return "local"
 
 def classify_direction(station_id: str, origin: str, destination: str) -> str:
-    """Направление поезда для конкретной станции.
-
-    'to_moscow'   — поезд движется в сторону вокзала нашего направления
-    'from_moscow' — поезд движется от вокзала наружу
-    """
+    """Направление поезда для конкретной станции."""
     our_pos = _NAME_TO_POSITION.get(station_id)
     if not our_pos:
-        # фоллбэк для неизвестных
         if "москв" in (destination or "").lower():
             return "to_moscow"
         return "from_moscow"
 
     our_dir, our_idx = our_pos
-
     origin_pos = _NAME_TO_POSITION.get((origin or "").lower())
     dest_pos = _NAME_TO_POSITION.get((destination or "").lower())
 
-    # Поезд отправляется от нас
     if origin_pos == our_pos:
         if dest_pos and dest_pos[0] == our_dir:
             return "from_moscow" if dest_pos[1] > our_idx else "to_moscow"
-        # сквозной от нас через центр — уходит
         return "from_moscow"
 
-    # Поезд приезжает к нам
     if dest_pos == our_pos:
-        # приехал — неактуален, но помечаем как прибытие к Москве
         return "to_moscow"
 
-    # Промежуточная станция
     if dest_pos and dest_pos[0] == our_dir:
         return "from_moscow" if dest_pos[1] > our_idx else "to_moscow"
 
     if origin_pos and origin_pos[0] == our_dir:
         return "to_moscow" if origin_pos[1] > our_idx else "from_moscow"
 
-    # Фоллбэк по именам
     if "москв" in (destination or "").lower():
         return "to_moscow"
     if "москв" in (origin or "").lower():
@@ -156,70 +143,24 @@ def _nearest_weekday(target: int) -> date:
     delta = (target - today.weekday()) % 7
     return today + timedelta(days=delta)
 
-
-# В worker.py
-
 def coverage_dates() -> list[tuple[date, int]]:
     """Возвращает дату и маску дней, которую нужно применить."""
-    # Будни: Пн-Пт (биты 0,1,2,3,4 = 1+2+4+8+16 = 31)
-    weekdays_mask = 0b0011111 # 31
-    # Суббота: бит 5 (32)
-    saturday_mask = 1 << 5
-    # Воскресенье: бит 6 (64)
-    sunday_mask = 1 << 6
+    weekdays_mask = 31    # Будни: Пн-Пт (биты 0-4)
+    saturday_mask = 1 << 5  # Суббота: бит 5 (32)
+    sunday_mask = 1 << 6    # Воскресенье: бит 6 (64)
     
     return [
-        (_nearest_weekday(0), weekdays_mask), # Берем понедельник, ставим маску на всю неделю
+        (_nearest_weekday(0), weekdays_mask),
         (_nearest_weekday(5), saturday_mask),
         (_nearest_weekday(6), sunday_mask),
     ]
 
-def _parse_one_item(item: dict, station_id: str, line_id: str, on_date: date, forced_mask: int = None) -> dict | None:
-    # ... (верхняя часть без изменений) ...
-    return {
-        # ...
-        "days_mask": forced_mask if forced_mask is not None else (1 << on_date.weekday()),
-        # ...
-    }
-
-async def fetch_one_station_multi_day(
-    ctx, station_id: str, line_id: str, on_dates: list[tuple[date, int]]
-) -> int:
-    yandex_code = YANDEX_STATION_CODES.get(station_id)
-    if not yandex_code:
-        return 0
-
-    by_uid: dict[str, dict] = {}
-
-    for on_date, forced_mask in on_dates: # <-- Распаковываем кортеж
-        try:
-            payload = await fetch_station_schedule(yandex_code, on_date)
-        except QuotaExceeded:
-            raise
-        except Exception:
-            log.exception("Ошибка фетча %s на %s — пропускаю день", station_id, on_date)
-            continue
-
-        for item in payload.get("schedule", []) or []:
-            # Передаем forced_mask в парсер
-            row = _parse_one_item(item, station_id, line_id, on_date, forced_mask=forced_mask)
-            if not row:
-                continue
-            uid = row["thread_uid"]
-            if uid in by_uid:
-                by_uid[uid]["days_mask"] |= row["days_mask"]
-            else:
-                by_uid[uid] = row
-
-    rows = list(by_uid.values())
-    return await upsert_schedule_rows(rows)
-
 
 # ──────────────────────── Парсер ─────────────────────────
 def _parse_one_item(
-    item: dict, station_id: str, line_id: str, on_date: date
+    item: dict, station_id: str, line_id: str, on_date: date, forced_mask: int = None
 ) -> dict | None:
-    """Парсит один рейс. days_mask = бит дня on_date."""
+    """Парсит один рейс."""
     thread = item.get("thread") or {}
     dep_iso = item.get("departure")
     if not dep_iso:
@@ -252,26 +193,15 @@ def _parse_one_item(
         "direction": direction,
         "departure": dep_dt.time(),
         "arrival": arr_dt.time() if arr_dt else None,
-        "days_mask": 1 << on_date.weekday(),
+        "days_mask": forced_mask if forced_mask is not None else (1 << on_date.weekday()),
         "platform": item.get("platform"),
         "track": item.get("track"),
     }
 
 
-def parse_payload(payload: dict, station_id: str, line_id: str) -> list[dict]:
-    """Обратная совместимость: парсит один день (сегодня)."""
-    today = date.today()
-    out: list[dict] = []
-    for item in payload.get("schedule", []) or []:
-        row = _parse_one_item(item, station_id, line_id, today)
-        if row:
-            out.append(row)
-    return out
-
-
 # ──────────────────────── Фетч одной станции ─────────────
 async def fetch_one_station_multi_day(
-    ctx, station_id: str, line_id: str, on_dates: list[date]
+    ctx, station_id: str, line_id: str, on_dates: list[tuple[date, int]]
 ) -> int:
     """Фетчит станцию на несколько дней, объединяет days_mask."""
     yandex_code = YANDEX_STATION_CODES.get(station_id)
@@ -281,8 +211,9 @@ async def fetch_one_station_multi_day(
 
     by_uid: dict[str, dict] = {}
 
-    for on_date in on_dates:
+    for on_date, forced_mask in on_dates:
         try:
+            # Передаем ТОЛЬКО дату, а не кортеж
             payload = await fetch_station_schedule(yandex_code, on_date)
         except QuotaExceeded:
             raise
@@ -294,7 +225,7 @@ async def fetch_one_station_multi_day(
             continue
 
         for item in payload.get("schedule", []) or []:
-            row = _parse_one_item(item, station_id, line_id, on_date)
+            row = _parse_one_item(item, station_id, line_id, on_date, forced_mask=forced_mask)
             if not row:
                 continue
             uid = row["thread_uid"]
@@ -314,8 +245,10 @@ async def fetch_one_station_multi_day(
 
 async def fetch_one_station(ctx, station_id: str, line_id: str) -> int:
     """Одностаничный фетч на сегодня."""
+    # Формируем список с одним кортежем для текущего дня
+    today = date.today()
     return await fetch_one_station_multi_day(
-        ctx, station_id, line_id, [date.today()]
+        ctx, station_id, line_id, [(today, 1 << today.weekday())]
     )
 
 
@@ -327,9 +260,10 @@ async def fetch_direction(ctx, direction_id: str) -> int:
         return 0
 
     on_dates = coverage_dates()
+    # ИСПРАВЛЕНО: Теперь берем dt[0] (саму дату), так как on_dates — это кортежи
     log.info(
         "Направление %s: дни %s",
-        direction_id, [dt.isoformat() for dt in on_dates],
+        direction_id, [dt[0].isoformat() for dt in on_dates],
     )
 
     total = 0
@@ -367,16 +301,13 @@ async def startup(ctx):
     ctx["pool"] = await init_pool(dsn)
     log.info("Worker started")
 
-
 async def shutdown(ctx):
     await close_pool()
     log.info("Worker stopped")
 
-
 REDIS_SETTINGS = RedisSettings.from_dsn(
     os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
 )
-
 
 class WorkerSettings:
     functions = [

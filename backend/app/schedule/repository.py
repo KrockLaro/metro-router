@@ -184,6 +184,34 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         elif "Москва" in r["origin"]:
             direction = "from_moscow"
 
+        item = {
+            "thread_uid": r["thread_uid"],
+            "train_number": r["train_number"],
+            "train_type": train_type,
+            "origin": _short(r["origin"]),
+            "destination": _short(r["destination"]),
+            "departure": _combine_today_msk(r["departure"]),
+            "minutes": max(0, int(round(r["minutes"]))),
+            "platform": platform_num,
+            "track": track_num,
+        }
+
+        if direction == "to_moscow":
+            if len(to_moscow) < limit:
+                to_moscow.append(item)
+        else:
+            if len(from_moscow) < limit:
+                from_moscow.append(item)
+
+        if len(to_moscow) >= limit and len(from_moscow) >= limit:
+            break
+
+    return {
+        "station_id": station_id,
+        "to_moscow": to_moscow,
+        "from_moscow": from_moscow,
+    }
+
 
 def _combine_today_msk(t) -> str:
     today = datetime.now(MSK).date()
