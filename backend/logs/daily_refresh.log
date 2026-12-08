@@ -25771,3 +25771,11 @@ AttributeError: 'tuple' object has no attribute 'isoformat'
 2026-12-08 17:28:31,337 | INFO    | daily_refresh | Отправка чанка 20 из 20...
 2026-12-08 17:28:32,134 | INFO    | daily_refresh | ✅ Процесс выгрузки завершен!
 2026-12-08 17:28:32,164 | INFO    | daily_refresh | Daily refresh завершён: 2026-12-08 17:28 МСК, 300.9 сек, всего 18638 рейсов, квота 258/500
+2026-12-08 19:13:55,772 | INFO    | daily_refresh | ======================================================================
+2026-12-08 19:13:55,772 | INFO    | daily_refresh | Daily refresh запущен: 2026-12-08 19:13 МСК, Вторник
+2026-12-08 19:13:55,773 | INFO    | daily_refresh | По ротации сегодня: ['kurskoye', 'rizhskoye']
+2026-12-08 19:13:55,928 | INFO    | daily_refresh | Направление 'Курское' (kurskoye): 51 станций, дни ['2026-12-14', '2026-12-12', '2026-12-13']
+2026-12-08 19:13:58,779 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=259/500
+2026-12-08 19:14:01,595 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=260/500
+2026-12-08 19:20:22,367 | INFO    | daily_refresh | ======================================================================
+2026-12-08 19:20:22,367 | INFO    | daily_refresh | Начинаю выгрузку данных в облако Cloady (https://cloady.io)...

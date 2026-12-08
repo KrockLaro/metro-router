@@ -88,21 +88,28 @@ async def refresh_direction(direction_id: str) -> int:
 
 async def upload_to_cloud():
     """Берет все накопленные данные из локальной БД и порциями (чанками) пушит их в Cloady."""
-    sync_url = os.getenv("CLOADY_SYNC_URL", "https://cloady.io")
+    sync_url = os.getenv(
+        "CLOADY_SYNC_URL",
+        "https://cloady.io",
+    )
+    if sync_url.rstrip("/") == "https://cloady.io":
+        sync_url = "https://cloady.io"
+
     admin_secret = os.getenv("ADMIN_SECRET", "super-secret-metro-key-2026")
 
     log.info("=" * 70)
-    log.info("Начинаю выгрузку данных в облако Cloady...")
-    
-    pool = await get_pool()
+    log.info("Начинаю выгрузку данных в облако Cloady (%s)...", sync_url)
+
+    pool = get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT station_id, direction, thread_uid, train_number, train_type,
                    origin, destination, departure, days_mask, platform,
-                   raw_days_text, fetched_at
+                   fetched_at
             FROM schedules
         """)
-    
+
+
     if not rows:
         log.warning("Локальная БД пуста, отправлять нечего.")
         return
@@ -127,7 +134,7 @@ async def upload_to_cloud():
             chunk_num = i // chunk_size + 1
             payload = {
                 "rows": chunk,
-                "truncate": (i == 0)
+                "truncate": (i == 0),
             }
             log.info(f"Отправка чанка {chunk_num} из {total_chunks} ({len(chunk)} строк)...")
             try:
@@ -145,9 +152,21 @@ async def upload_to_cloud():
             except Exception as e:
                 log.error(f"❌ Исключение при отправке чанка {chunk_num}/{total_chunks}: {e}")
                 return
-                
+
     log.info("✅ Процесс выгрузки успешно завершен!")
 
+
+async def run_upload_only() -> None:
+    dsn = os.environ.get("DATABASE_URL")
+    if not dsn:
+        log.error("DATABASE_URL не задан. Проверь backend/.env")
+        sys.exit(1)
+
+    await init_pool(dsn)
+    try:
+        await upload_to_cloud()
+    finally:
+        await close_pool()
 
 
 async def main() -> None:
@@ -198,17 +217,17 @@ async def main() -> None:
                 log.exception("Упало направление %s", direction_id)
 
         used_end = await _current_usage()
-        
+
         # --- ВЫЗЫВАЕМ ОТПРАВКУ В ОБЛАКО ПОСЛЕ УСПЕШНОГО ПАРСИНГА ---
         await upload_to_cloud()
-        
+
     finally:
         await close_pool()
 
     finished = datetime.now(MSK)
     duration = (finished - started).total_seconds()
     log.info("Daily refresh завершён: %s МСК, %.1f сек, всего %d рейсов, квота %d/%d", finished.strftime("%Y-%m-%d %H:%M"), duration, grand_total, used_end, DAILY_LIMIT)
-    
+
     if skipped:
         log.info("Пропущено: %s", ", ".join(skipped))
     if failed:
@@ -217,7 +236,10 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
-   if sys.platform == 'win32':
+    if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-        
-asyncio.run(main())
+
+    if "--upload-only" in sys.argv:
+        asyncio.run(run_upload_only())
+    else:
+        asyncio.run(main())
