@@ -95,7 +95,7 @@ async def upload_to_cloud():
     if sync_url.rstrip("/") == "https://cloady.io":
         sync_url = "https://cloady.io"
 
-    admin_secret = os.getenv("ADMIN_SECRET", "super-secret-metro-key-2026")
+    sync_token = os.getenv("SECRET_TOKEN", "super_secret_password_123")
 
     log.info("=" * 70)
     log.info("Начинаю выгрузку данных в облако Cloady (%s)...", sync_url)
@@ -103,12 +103,12 @@ async def upload_to_cloud():
     pool = get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
-            SELECT station_id, direction, thread_uid, train_number, train_type,
+            SELECT station_id, COALESCE(line_id, 'unknown') AS line_id,
+                   direction, thread_uid, train_number, train_type,
                    origin, destination, departure, days_mask, platform,
                    fetched_at
             FROM schedules
         """)
-
 
     if not rows:
         log.warning("Локальная БД пуста, отправлять нечего.")
@@ -133,7 +133,7 @@ async def upload_to_cloud():
             chunk = data[i : i + chunk_size]
             chunk_num = i // chunk_size + 1
             payload = {
-                "rows": chunk,
+                "records": chunk,
                 "truncate": (i == 0),
             }
             log.info(f"Отправка чанка {chunk_num} из {total_chunks} ({len(chunk)} строк)...")
@@ -141,7 +141,7 @@ async def upload_to_cloud():
                 resp = await client.post(
                     sync_url,
                     json=payload,
-                    headers={"X-Admin-Key": admin_secret},
+                    headers={"X-Sync-Token": sync_token},
                 )
                 if resp.status_code >= 400:
                     log.error(

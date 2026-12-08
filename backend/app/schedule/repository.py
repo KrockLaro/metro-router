@@ -143,38 +143,38 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         if not exists: return None
         return {"station_id": station_id, "to_moscow": [], "from_moscow": []}
 
-    to_moscow: list[dict] = []
+        to_moscow: list[dict] = []
     from_moscow: list[dict] = []
 
     for r in rows:
         platform_num, track_num = _parse_platform(r["platform"])
-        
+
         # --- УМНАЯ ЛОГИКА ОПРЕДЕЛЕНИЯ ТИПА И НАПРАВЛЕНИЯ ---
         o_id = _match_station_id(r["origin"])
         d_id = _match_station_id(r["destination"])
-        
+
         train_type = r["train_type"]
         direction = r["direction"]
-        
+
         # 1. Определяем МЦД по маршруту (Лобня-Одинцово и т.д.)
         route_set = frozenset((o_id, d_id))
         mcd_line = MCD_ROUTES.get(route_set)
-        
+
         if mcd_line:
             train_type = "mcd"
             sides = MCD_SIDES[mcd_line]
-            if o_id in sides['A'] and d_id in sides['B']:
-                direction = "to_moscow" if station_id in sides['A'] else "from_moscow"
-            elif o_id in sides['B'] and d_id in sides['A']:
-                direction = "to_moscow" if station_id in sides['B'] else "from_moscow"
-        
+            if o_id in sides["A"] and d_id in sides["B"]:
+                direction = "to_moscow" if station_id in sides["A"] else "from_moscow"
+            elif o_id in sides["B"] and d_id in sides["A"]:
+                direction = "to_moscow" if station_id in sides["B"] else "from_moscow"
+
         # 2. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
         if "Домодедово" in r["destination"] or "Домодедово" in r["origin"]:
             num_str = str(r["train_number"]).strip()
             if num_str.startswith("7"):
                 train_type = "aeroexpress"
             else:
-                # Если номер не на 7 (например, 6ХХХ), значит это обычная электричка, 
+                # Если номер не на 7 (например, 6ХХХ), значит это обычная электричка,
                 # даже если Яндекс ошибочно поставил ей тип aeroexpress
                 train_type = "local" if train_type == "aeroexpress" else train_type
 
@@ -184,14 +184,29 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         elif "Москва" in r["origin"]:
             direction = "from_moscow"
 
+        dep_iso = _combine_today_msk(r["departure"])
+        dep_time = dep_iso[11:16] if len(dep_iso) >= 16 else ""
+        mins = max(0, int(round(r["minutes"])))
+        origin_short = _short(r["origin"])
+        dest_short = _short(r["destination"])
+
         item = {
-            "thread_uid": r["thread_uid"],
+            # Поля для ScheduleBlock.tsx в мобильном приложении:
+            "trip_id": r["thread_uid"],
             "train_number": r["train_number"],
             "train_type": train_type,
-            "origin": _short(r["origin"]),
-            "destination": _short(r["destination"]),
-            "departure": _combine_today_msk(r["departure"]),
-            "minutes": max(0, int(round(r["minutes"]))),
+            "route_name": f"{origin_short} — {dest_short}",
+            "departure_iso": dep_iso,
+            "departure_time": dep_time,
+            "minutes_until": mins,
+            "platform_number": platform_num,
+            "track_number": track_num,
+            # Совместимость с остальными модулями:
+            "thread_uid": r["thread_uid"],
+            "origin": origin_short,
+            "destination": dest_short,
+            "departure": dep_iso,
+            "minutes": mins,
             "platform": platform_num,
             "track": track_num,
         }
@@ -211,6 +226,7 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         "to_moscow": to_moscow,
         "from_moscow": from_moscow,
     }
+
 
 
 def _combine_today_msk(t) -> str:
