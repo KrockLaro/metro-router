@@ -11,14 +11,18 @@ from ..core.network import _STATIONS
 MSK = timezone(timedelta(hours=3))
 
 # --- Словари для умного определения направлений и МЦД ---
-# --- Словари для умного определения направлений и МЦД ---
 STATION_NAME_TO_ID = {name.lower().strip(): sid for sid, name in _STATIONS}
+
+def _clean_station_name(name: str) -> str:
+    if not name:
+        return ""
+    return re.sub(r"\s*\([^)]*\)", "", name).lower().strip()
 
 def _match_station_id(name: str) -> str:
     """Находит ID станции по ее названию (для парсинга origin/destination)."""
     if not name:
         return ""
-    clean = re.sub(r"\s*\([^)]*\)", "", name).lower().strip()
+    clean = _clean_station_name(name)
     if clean in STATION_NAME_TO_ID:
         return STATION_NAME_TO_ID[clean]
     if name.lower().strip() in STATION_NAME_TO_ID:
@@ -34,90 +38,114 @@ def _match_station_id(name: str) -> str:
     return ""
 
 
-# Деление станций диаметров на две стороны (A - до Москвы, B - после Москвы)
-# Включает дальние станции за границами МЦД для сквозных электричек (Серпухов, Чехов, Волоколамск и т.д.)
-MCD_SIDES = {
-    "mcd1": {
-        "A": {
-            "lobnya", "sheremetyevskaya", "hlebnikovo", "vodniki", "dolgoprudnaya",
-            "novodachnaya", "mark", "lianozovo", "beskudnikovo", "degunino",
-            "okruzhnaya", "timiryazevskaya", "m_sav",
-            "depo_sav", "lugovaya", "nekrasovskaya", "katuar", "iksha",
-            "yakhroma", "dmitrov", "taldom", "dubna", "bolshaya_volga", "savyolovo",
-        },
-        "B": {
-            "m_bel", "begovaya", "testovskaya", "fili", "slavyansky_bulvar",
-            "kuntsevskaya", "rabochiy_poselok", "setun", "nemchinovka", "skolkovo",
-            "bakovka", "odintsovo",
-            "perkhushkovo", "zdravnitsa", "golitsyno", "zvenigorod", "kubinka1",
-            "tuchkovo", "dorokhovo", "mozhaysk", "borodino",
-        },
-    },
-    "mcd2": {
-        "A": {
-            "nahabino", "anikeevka", "opalikha", "krasnogorskaya", "pavshino",
-            "penyagino", "volokolamskaya", "trikotazhnaya", "tushinskaya",
-            "shchukinskaya", "streshnevo", "krasny_balties", "grazhdanskaya",
-            "dmitrovskaya", "marya_roshcha", "rizhskaya",
-            "malinovka", "dedovsk", "miitovskaya", "snegiri", "manikhino1",
-            "troitskaya", "istra", "novoiyerusalimskaya", "chekhovskaya",
-            "kholshcheviki", "rumyantsevo", "novopetrovskaya", "volokolamsk",
-        },
-        "B": {
-            "ploshchad_trekh_vokzalov", "m_kursk", "moskva_tovarnaya", "kalitniki",
-            "novokhokhlovskaya", "tekstilshchiki", "pechatniki", "lyublino",
-            "depo_kursk", "pererva", "kuryanovo", "moskvorechye", "tsaritsyno",
-            "pokrovskoe", "krasny_stroitel", "bittsa", "butovo", "shcherbinka",
-            "ostafyevo", "silikatnaya", "podolsk",
-            "kutuzovskaya", "vesennaya", "grivno", "lvovskaya", "kolkhoznaya",
-            "stolbovaya", "sandarovo", "chepelevo", "chekhov", "luch",
-            "sharakhova_okhota", "avantgard", "serpukhov", "oka", "tula",
-        },
-    },
-    "mcd3": {
-        "A": {
-            "zelenograd_krukovo", "malino", "firsanovskaya", "shodnya", "podrezkovo",
-            "novopodrezkovo", "molzhaninovo", "himki", "levoberezhnaya", "hovrino",
-            "grachyovskaya", "mosselsmash", "likhobory", "petrovsko_razumovskaya",
-            "ostankino", "mitkovo",
-            "alabushevo", "radishchevo", "povarovka", "povarovo1", "berezki_dachnye",
-            "podsolnechnaya", "senez", "klin", "konakovo", "tver",
-        },
-        "B": {
-            "elektrozavodskaya", "sortirovochnaya", "aviamotornaya", "andronovka",
-            "perovo", "plyushchevo", "veshnyaki", "vykhino", "kosino", "ukhtomskaya",
-            "lyubertsy1", "panki", "tomilino", "kraskovo", "malakhovka", "udelnaya",
-            "bykovo", "ilyinskaya", "otdykh", "kratovo", "eseninskaya", "fabrichnaya",
-            "ramenskoye", "ippodrom",
-            "sovkhoz", "zagornovo", "bronitsy", "raduga", "km63", "beloozerskaya",
-            "faustovo", "zolotovo", "vinogradovo", "konobeevo", "trofimovo",
-            "km88", "voskresensk", "shifernaya", "moskvoretskaya", "tsvetmetallurg",
-            "peski", "khoroshevo", "kolomna", "golutvin", "lukhovitsy", "ryazan1",
-        },
-    },
-    "mcd4": {
-        "A": {
-            "aprelevka", "pobeda", "krekshino", "sanino", "kokoshkino",
-            "tolstopaltsevo", "lesnoy_gorodok", "vnukovo", "michurinets",
-            "peredelkino", "solnechnaya", "meshcherskaya", "ochakovo", "aminievskaya",
-            "matveevskaya", "minskaya", "poklonnaya", "kutuzovskaya_4",
-            "testovskaya", "m_bel", "m_sav",
-            "dachnaya", "aladino", "selyatino", "rassudovo", "ozhigovo",
-            "bekasovo1", "zogino", "nara", "latyshskaya", "bashkino",
-            "vorsino", "balabanovo", "obninskoye", "shemyakino", "maloyaroslavets",
-            "kaluga1",
-        },
-        "B": {
-            "marya_roshcha", "ploshchad_trekh_vokzalov", "m_kursk", "moskva_tovarnaya",
-            "nizhegorodskaya", "chukhlinka", "kuskovo", "novogireevo", "reutov",
-            "nikolskoe", "saltykovskaya", "kuchino", "olgino", "zheleznodorozhnaya",
-            "chernoe", "zarya", "kupavna", "km33", "elektrougli", "km43",
-            "khrapunovo", "esino", "fryazevo", "metallurg", "elektrostal",
-            "mashinostroitel", "noginsk", "zakharovo", "pavlovsky_posad",
-            "kovrigino", "drezna", "kabanovo", "orekhovo_zuevo", "krutoe", "petushki",
-        },
-    },
-}
+# Упорядоченные линии от конца A (север/запад) через Москву ("MOSCOW") до конца B (юг/восток)
+# По русским названиям в нижнем регистре — не зависит от латинских ID!
+ORDERED_CORRIDORS: list[list[str]] = [
+    # D1 + Савёловское и Белорусское направления
+    [
+        "савёлово", "савелово", "большая волга", "дубна", "талдом", "дмитров",
+        "яхрома", "икша", "катуар", "некрасовская", "луговая", "депо",
+        "лобня", "шереметьевская", "хлебниково", "водники", "долгопрудная",
+        "новодачная", "марк", "лианозово", "бескудниково", "дегунино",
+        "окружная", "тимирязевская", "савёловская", "савеловская", "m_sav",
+        "MOSCOW",
+        "m_bel", "белорусская", "беговая", "тестовская", "фили",
+        "славянский бульвар", "кунцевская", "рабочий посёлок", "рабочий поселок",
+        "сетунь", "немчиновка", "сколково", "баковка", "одинцово",
+        "перхушково", "здравница", "голицыно", "звенигород", "кубинка-1",
+        "кубинка 1", "тучково", "дорохово", "можайск", "бородино",
+    ],
+    # D2 + Рижское и Курское направления
+    [
+        "шаховская", "волоколамск", "новопетровская", "румянцево", "холщёвики",
+        "холщевики", "чеховская", "новоиерусалимская", "истра", "троицкая",
+        "манихино-1", "манихино 1", "снегири", "миитовская", "дедовск",
+        "малиновка", "нахабино", "аникеевка", "опалиха", "красногорская",
+        "павшино", "пенягино", "волоколамская", "трикотажная", "тушинская",
+        "щукинская", "стрешнево", "красный балтиец", "гражданская",
+        "дмитровская", "марьина роща", "рижская",
+        "MOSCOW",
+        "площадь трёх вокзалов", "площадь трех вокзалов", "каланчёвская",
+        "каланчевская", "m_kursk", "курская", "москва-товарная",
+        "москва товарная", "калитки", "новохохловская", "текстильщики",
+        "печатники", "люблино", "депо", "перерва", "курьяново",
+        "москворечье", "царицыно", "покровское", "покровская",
+        "красный строитель", "битца", "бутово", "щербинка", "остафьево",
+        "силикатная", "подольск", "кутузовская", "весенняя", "гривно",
+        "львовская", "колхозная", "столбовая", "сандарово", "чепелёво",
+        "чепелево", "чехов", "луч", "шарапова охота", "авангард",
+        "серпухов", "ока", "тарусская", "тула",
+    ],
+    # D3 + Ленинградское и Казанское направления
+    [
+        "тверь", "конаково грэс", "клин", "сенеж", "подсолнечная",
+        "берёзки-дачные", "березки-дачные", "поварово-1", "поварово 1",
+        "поваровка", "радищево", "алабушево", "зеленоград-крюково", "крюково",
+        "малино", "фирсановская", "сходня", "подрезково", "новоподрезково",
+        "молжаниново", "химки", "левобережная", "ховрино", "грачёвская",
+        "грачевская", "моссельмаш", "лихоборы", "петровско-разумовская",
+        "останкино", "митьково",
+        "MOSCOW",
+        "электрозаводская", "сортировочная", "авиамоторная", "андроновка",
+        "перово", "плющево", "вешняки", "выхино", "косино", "ухтомская",
+        "люберцы-1", "люберцы 1", "панки", "томилино", "красково",
+        "малаховка", "удельная", "быково", "ильинская", "отдых", "кратово",
+        "есенинская", "фабричная", "раменское", "ипподром", "совхоз",
+        "загорново", "бронницы", "радуга", "63 км", "белоозёрская",
+        "белоозерская", "фаустово", "золотово", "виноградово", "конобеево",
+        "трофимово", "88 км", "воскресенск", "шиферная", "москворецкая",
+        "цветметаллург", "пески", "хорошёво", "хорошево", "коломна",
+        "голутвин", "луховицы", "рязань-1", "рязань 1",
+    ],
+    # D4 + Киевское и Горьковское направления
+    [
+        "калуга-1", "калуга 1", "малоярославец", "шемякино", "обнинское",
+        "балабаново", "ворсино", "башкино", "латышская", "нара", "зосимова пустынь",
+        "бекасово-1", "бекасово 1", "ожигово", "рассудово", "селятино",
+        "алабино", "дачная", "апрелевка", "победа", "крёкшино", "крекшино",
+        "санино", "кокошкино", "толстопальцево", "лесной городок", "внуково",
+        "мичуринец", "переделкино", "солнечная", "мещерская", "очаково",
+        "аминьевская", "матвеевская", "минская", "поклонная", "кутузовская",
+        "тестовская", "m_bel", "белорусская", "m_sav", "савёловская", "савеловская",
+        "MOSCOW",
+        "марьина роща", "площадь трёх вокзалов", "площадь трех вокзалов",
+        "m_kursk", "курская", "москва-товарная", "москва товарная",
+        "нижегородская", "чухлинка", "кусково", "новогиреево", "реутов",
+        "никольское", "салтыковская", "кучино", "ольгино", "железнодорожная",
+        "чёрное", "черное", "заря", "купавна", "33 км", "электроугли",
+        "43 км", "храпуново", "есино", "фрязево", "металлург", "электросталь",
+        "машиностроитель", "ногинск", "захарово", "павловский посад",
+        "ковригино", "дрезна", "кабаново", "орехово-зуево", "крутое", "петушки",
+    ],
+]
+
+ID_TO_STATION_NAME = {sid: name.lower().strip() for sid, name in _STATIONS}
+
+
+def _resolve_corridor_direction(station_id: str, origin_raw: str, dest_raw: str) -> str | None:
+    """Определяет направление ('to_moscow' / 'from_moscow') по порядку станций на линии."""
+    st_name = ID_TO_STATION_NAME.get(station_id, "")
+    o_name = _clean_station_name(origin_raw)
+    d_name = _clean_station_name(dest_raw)
+    if not st_name or not o_name or not d_name:
+        return None
+
+    for line in ORDERED_CORRIDORS:
+        if st_name in line and o_name in line and d_name in line:
+            i_moscow = line.index("MOSCOW")
+            i_st = line.index(st_name)
+            i_o = line.index(o_name)
+            i_d = line.index(d_name)
+            if i_o == i_d:
+                return None
+            if i_st < i_moscow:
+                # Станция на стороне A: движение к большему индексу = к Москве
+                return "to_moscow" if i_d > i_o else "from_moscow"
+            else:
+                # Станция на стороне B: движение к меньшему индексу = к Москве
+                return "to_moscow" if i_d < i_o else "from_moscow"
+    return None
+
 
 # Строгие конечные для определения цвета бейджа МЦД (не дальний пригород)
 MCD_TERMINALS = {
@@ -140,6 +168,18 @@ def _parse_platform(raw: str | None) -> tuple[str | None, str | None]:
     track_num = (tm.group(1) or tm.group(2)) if tm else None
     return platform_num, track_num
 
+_NUM = r"\d+[а-яё]?"
+_PLATFORM_RE = re.compile(rf"({_NUM})\s*пл(?:атф)?\b|пл(?:атф)?\.?\s*({_NUM})\b", re.IGNORECASE)
+_TRACK_RE = re.compile(rf"({_NUM})\s*путь\b|путь\s*({_NUM})\b", re.IGNORECASE)
+
+def _parse_platform(raw: str | None) -> tuple[str | None, str | None]:
+    if not raw: return None, None
+    pm = _PLATFORM_RE.search(raw)
+    tm = _TRACK_RE.search(raw)
+    platform_num = (pm.group(1) or pm.group(2)) if pm else None
+    track_num = (tm.group(1) or tm.group(2)) if tm else None
+    return platform_num, track_num
+
 def _short(name: str) -> str:
     replacements = {
         "Москва (Ярославский вокзал)": "Москва Яросл.",
@@ -149,11 +189,17 @@ def _short(name: str) -> str:
         "Москва (Белорусский вокзал)": "Москва Бел.",
         "Москва (Киевский вокзал)":    "Москва Киев.",
         "Москва (Савеловский вокзал)": "Москва Сав.",
+        "Москва (Савёловский вокзал)": "Москва Сав.",
         "Москва (Ленинградский вокзал)": "Москва Лен.",
+        "Тула (Московский вокзал)":    "Тула Моск.",
         "аэропорт Домодедово":          "Аэропорт Дмд.",
         "Аэропорт Домодедово":          "Аэропорт Дмд.",
+        "Площадь Трёх Вокзалов":        "Площадь 3-х вкз.",
     }
-    return replacements.get(name, name)
+    if name in replacements:
+        return replacements[name]
+    # Убираем длинные приписки в скобках вроде "(Курский вокзал)" или "(Московский вокзал)"
+    return re.sub(r"\s*\([^)]*вокзал[^)]*\)", "", name).strip()
 
 
 async def upsert_schedule_rows(rows: list[dict]) -> int:
@@ -240,14 +286,10 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         if frozenset((o_id, d_id)) in MCD_TERMINALS:
             train_type = "mcd"
 
-        # 2. Направление для всех сквозных поездов (в т.ч. Серпухов - Нахабино, Чехов - Волоколамск)
-        for sides in MCD_SIDES.values():
-            if o_id in sides["A"] and d_id in sides["B"]:
-                direction = "to_moscow" if station_id in sides["A"] else "from_moscow"
-                break
-            elif o_id in sides["B"] and d_id in sides["A"]:
-                direction = "to_moscow" if station_id in sides["B"] else "from_moscow"
-                break
+        # 2. Направление по порядку станций (работает для всех сквозных и укороченных рейсов)
+        corridor_dir = _resolve_corridor_direction(station_id, r["origin"], r["destination"])
+        if corridor_dir:
+            direction = corridor_dir
 
         # 3. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
         if "Домодедово" in r["destination"] or "Домодедово" in r["origin"]:
