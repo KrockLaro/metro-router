@@ -4,6 +4,7 @@ YANDEX_STATION_CODES: dict[str, str] = {
     "abramtsevo": "s9601649",
     "aeroport_domodedovo": "s9600216",
     "aeroport_staraya": "s9654533",
+    "vnukovo_airport": "s9600215",
     "akri": "s9601726",
     "alabino": "s9601669",
     "alabushevo": "s9603668",

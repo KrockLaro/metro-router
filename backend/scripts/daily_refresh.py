@@ -86,64 +86,68 @@ async def refresh_direction(direction_id: str) -> int:
     return total
 
 
-async def upload_to_cloud() -> None:
-    """Берет все данные из локальной таблицы schedules и отправляет их на Cloady."""
+async def upload_to_cloud():
+    """Берет все накопленные данные из локальной БД и порциями (чанками) пушит их в Cloady."""
+    sync_url = os.getenv("CLOADY_SYNC_URL", "https://cloady.io")
+    admin_secret = os.getenv("ADMIN_SECRET", "super-secret-metro-key-2026")
+
     log.info("=" * 70)
     log.info("Начинаю выгрузку данных в облако Cloady...")
     
-    pool = get_pool()
+    pool = await get_pool()
     async with pool.acquire() as conn:
-        rows = await conn.fetch("SELECT * FROM schedules")
-        
+        rows = await conn.fetch("""
+            SELECT station_id, direction, thread_uid, train_number, train_type,
+                   origin, destination, departure, days_mask, platform,
+                   raw_days_text, fetched_at
+            FROM schedules
+        """)
+    
     if not rows:
-        log.warning("Нет данных в таблице schedules для отправки.")
+        log.warning("Локальная БД пуста, отправлять нечего.")
         return
 
-    # Функция для конвертации asyncpg.Record в обычный dict с ISO-форматом дат
-    def row_to_dict(row):
-        d = dict(row)
-        for k, v in d.items():
-            if isinstance(v, (datetime, date)):
-                d[k] = v.isoformat()
-            elif isinstance(v, time):
-                d[k] = v.isoformat()
-        return d
+    data = []
+    for r in rows:
+        item = dict(r)
+        if item["departure"] is not None:
+            item["departure"] = item["departure"].isoformat()
+        if item["fetched_at"] is not None:
+            item["fetched_at"] = item["fetched_at"].isoformat()
+        data.append(item)
 
-    url = os.getenv("CLOUD_SYNC_URL", "https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db")
-    token = os.getenv("SYNC_TOKEN", "super_secret_password_123")
-
+    total = len(data)
     chunk_size = 5000
-    total_rows = len(rows)
-    log.info(f"Всего строк: {total_rows}. Будет отправлено {(total_rows-1)//chunk_size + 1} чанков.")
+    total_chunks = (total + chunk_size - 1) // chunk_size
+    log.info(f"Всего строк: {total}. Будет отправлено {total_chunks} чанков.")
 
     async with httpx.AsyncClient(timeout=120.0) as client:
-        for i in range(0, total_rows, chunk_size):
-            chunk = rows[i:i + chunk_size]
-            
-            # Превращаем строки в список словарей
-            records = [row_to_dict(r) for r in chunk]
-            
-            # В самом первом чанке просим сервер очистить таблицу перед вставкой
-            truncate_flag = (i == 0)
-            
+        for i in range(0, total, chunk_size):
+            chunk = data[i : i + chunk_size]
+            chunk_num = i // chunk_size + 1
             payload = {
-                "records": records,
-                "truncate": truncate_flag
+                "rows": chunk,
+                "truncate": (i == 0)
             }
-            
+            log.info(f"Отправка чанка {chunk_num} из {total_chunks} ({len(chunk)} строк)...")
             try:
-                log.info(f"Отправка чанка {i//chunk_size + 1} из {(total_rows-1)//chunk_size + 1}...")
                 resp = await client.post(
-                    url, 
-                    json=payload, 
-                    headers={"x-sync-token": token}, 
+                    sync_url,
+                    json=payload,
+                    headers={"X-Admin-Key": admin_secret},
                 )
-                if resp.status_code != 200:
-                    log.error(f"❌ Сервер вернул ошибку {resp.status_code}: {resp.text}")
+                if resp.status_code >= 400:
+                    log.error(
+                        f"❌ Ошибка на чанке {chunk_num}/{total_chunks}: "
+                        f"HTTP {resp.status_code} — {resp.text[:300]}"
+                    )
+                    return
             except Exception as e:
-                log.error(f"❌ Сетевая ошибка на чанке {i//chunk_size + 1}: {e}")
+                log.error(f"❌ Исключение при отправке чанка {chunk_num}/{total_chunks}: {e}")
+                return
+                
+    log.info("✅ Процесс выгрузки успешно завершен!")
 
-    log.info("✅ Процесс выгрузки завершен!")
 
 
 async def main() -> None:
