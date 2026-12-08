@@ -11,50 +11,122 @@ from ..core.network import _STATIONS
 MSK = timezone(timedelta(hours=3))
 
 # --- Словари для умного определения направлений и МЦД ---
-STATION_NAME_TO_ID = {name: sid for sid, name in _STATIONS}
+# --- Словари для умного определения направлений и МЦД ---
+STATION_NAME_TO_ID = {name.lower().strip(): sid for sid, name in _STATIONS}
 
 def _match_station_id(name: str) -> str:
     """Находит ID станции по ее названию (для парсинга origin/destination)."""
-    if not name: return ""
-    if name in STATION_NAME_TO_ID: return STATION_NAME_TO_ID[name]
-    # Обрабатываем длинные названия вокзалов от Яндекса
+    if not name:
+        return ""
+    clean = re.sub(r"\s*\([^)]*\)", "", name).lower().strip()
+    if clean in STATION_NAME_TO_ID:
+        return STATION_NAME_TO_ID[clean]
+    if name.lower().strip() in STATION_NAME_TO_ID:
+        return STATION_NAME_TO_ID[name.lower().strip()]
+
     for vokzal, sid in [
-        ("Белорус", "m_bel"), ("Савёл", "m_sav"), ("Курск", "m_kursk"),
-        ("Рижск", "m_riga"), ("Ленинград", "m_len"), ("Казан", "m_kaz"),
-        ("Киев", "m_kiev"), ("Ярослав", "m_yar"), ("Павелец", "m_pav")
+        ("белорус", "m_bel"), ("савёл", "m_sav"), ("савел", "m_sav"), ("курск", "m_kursk"),
+        ("рижск", "m_riga"), ("ленинград", "m_len"), ("казан", "m_kaz"),
+        ("киев", "m_kiev"), ("ярослав", "m_yar"), ("павелец", "m_pav"),
     ]:
-        if vokzal in name: return sid
+        if vokzal in clean:
+            return sid
     return ""
 
-# Маршруты МЦД (Лобня-Одинцово, Нахабино-Подольск и т.д.)
-MCD_ROUTES = {
+
+# Деление станций диаметров на две стороны (A - до Москвы, B - после Москвы)
+# Включает дальние станции за границами МЦД для сквозных электричек (Серпухов, Чехов, Волоколамск и т.д.)
+MCD_SIDES = {
+    "mcd1": {
+        "A": {
+            "lobnya", "sheremetyevskaya", "hlebnikovo", "vodniki", "dolgoprudnaya",
+            "novodachnaya", "mark", "lianozovo", "beskudnikovo", "degunino",
+            "okruzhnaya", "timiryazevskaya", "m_sav",
+            "depo_sav", "lugovaya", "nekrasovskaya", "katuar", "iksha",
+            "yakhroma", "dmitrov", "taldom", "dubna", "bolshaya_volga", "savyolovo",
+        },
+        "B": {
+            "m_bel", "begovaya", "testovskaya", "fili", "slavyansky_bulvar",
+            "kuntsevskaya", "rabochiy_poselok", "setun", "nemchinovka", "skolkovo",
+            "bakovka", "odintsovo",
+            "perkhushkovo", "zdravnitsa", "golitsyno", "zvenigorod", "kubinka1",
+            "tuchkovo", "dorokhovo", "mozhaysk", "borodino",
+        },
+    },
+    "mcd2": {
+        "A": {
+            "nahabino", "anikeevka", "opalikha", "krasnogorskaya", "pavshino",
+            "penyagino", "volokolamskaya", "trikotazhnaya", "tushinskaya",
+            "shchukinskaya", "streshnevo", "krasny_balties", "grazhdanskaya",
+            "dmitrovskaya", "marya_roshcha", "rizhskaya",
+            "malinovka", "dedovsk", "miitovskaya", "snegiri", "manikhino1",
+            "troitskaya", "istra", "novoiyerusalimskaya", "chekhovskaya",
+            "kholshcheviki", "rumyantsevo", "novopetrovskaya", "volokolamsk",
+        },
+        "B": {
+            "ploshchad_trekh_vokzalov", "m_kursk", "moskva_tovarnaya", "kalitniki",
+            "novokhokhlovskaya", "tekstilshchiki", "pechatniki", "lyublino",
+            "depo_kursk", "pererva", "kuryanovo", "moskvorechye", "tsaritsyno",
+            "pokrovskoe", "krasny_stroitel", "bittsa", "butovo", "shcherbinka",
+            "ostafyevo", "silikatnaya", "podolsk",
+            "kutuzovskaya", "vesennaya", "grivno", "lvovskaya", "kolkhoznaya",
+            "stolbovaya", "sandarovo", "chepelevo", "chekhov", "luch",
+            "sharakhova_okhota", "avantgard", "serpukhov", "oka", "tula",
+        },
+    },
+    "mcd3": {
+        "A": {
+            "zelenograd_krukovo", "malino", "firsanovskaya", "shodnya", "podrezkovo",
+            "novopodrezkovo", "molzhaninovo", "himki", "levoberezhnaya", "hovrino",
+            "grachyovskaya", "mosselsmash", "likhobory", "petrovsko_razumovskaya",
+            "ostankino", "mitkovo",
+            "alabushevo", "radishchevo", "povarovka", "povarovo1", "berezki_dachnye",
+            "podsolnechnaya", "senez", "klin", "konakovo", "tver",
+        },
+        "B": {
+            "elektrozavodskaya", "sortirovochnaya", "aviamotornaya", "andronovka",
+            "perovo", "plyushchevo", "veshnyaki", "vykhino", "kosino", "ukhtomskaya",
+            "lyubertsy1", "panki", "tomilino", "kraskovo", "malakhovka", "udelnaya",
+            "bykovo", "ilyinskaya", "otdykh", "kratovo", "eseninskaya", "fabrichnaya",
+            "ramenskoye", "ippodrom",
+            "sovkhoz", "zagornovo", "bronitsy", "raduga", "km63", "beloozerskaya",
+            "faustovo", "zolotovo", "vinogradovo", "konobeevo", "trofimovo",
+            "km88", "voskresensk", "shifernaya", "moskvoretskaya", "tsvetmetallurg",
+            "peski", "khoroshevo", "kolomna", "golutvin", "lukhovitsy", "ryazan1",
+        },
+    },
+    "mcd4": {
+        "A": {
+            "aprelevka", "pobeda", "krekshino", "sanino", "kokoshkino",
+            "tolstopaltsevo", "lesnoy_gorodok", "vnukovo", "michurinets",
+            "peredelkino", "solnechnaya", "meshcherskaya", "ochakovo", "aminievskaya",
+            "matveevskaya", "minskaya", "poklonnaya", "kutuzovskaya_4",
+            "testovskaya", "m_bel", "m_sav",
+            "dachnaya", "aladino", "selyatino", "rassudovo", "ozhigovo",
+            "bekasovo1", "zogino", "nara", "latyshskaya", "bashkino",
+            "vorsino", "balabanovo", "obninskoye", "shemyakino", "maloyaroslavets",
+            "kaluga1",
+        },
+        "B": {
+            "marya_roshcha", "ploshchad_trekh_vokzalov", "m_kursk", "moskva_tovarnaya",
+            "nizhegorodskaya", "chukhlinka", "kuskovo", "novogireevo", "reutov",
+            "nikolskoe", "saltykovskaya", "kuchino", "olgino", "zheleznodorozhnaya",
+            "chernoe", "zarya", "kupavna", "km33", "elektrougli", "km43",
+            "khrapunovo", "esino", "fryazevo", "metallurg", "elektrostal",
+            "mashinostroitel", "noginsk", "zakharovo", "pavlovsky_posad",
+            "kovrigino", "drezna", "kabanovo", "orekhovo_zuevo", "krutoe", "petushki",
+        },
+    },
+}
+
+# Строгие конечные для определения цвета бейджа МЦД (не дальний пригород)
+MCD_TERMINALS = {
     frozenset(("lobnya", "odintsovo")): "mcd1",
     frozenset(("nahabino", "podolsk")): "mcd2",
     frozenset(("zelenograd_krukovo", "ippodrom")): "mcd3",
     frozenset(("zelenograd_krukovo", "ramenskoye")): "mcd3",
     frozenset(("aprelevka", "zheleznodorozhnaya")): "mcd4",
 }
-
-# Деление станций МЦД на две стороны (А - до Москвы, В - после Москвы)
-MCD_SIDES = {
-    'mcd1': {
-        'A': {'lobnya', 'sheremetyevskaya', 'hlebnikovo', 'vodniki', 'dolgoprudnaya', 'novodachnaya', 'mark', 'lianozovo', 'beskudnikovo', 'degunino', 'okruzhnaya', 'timiryazevskaya', 'm_sav'},
-        'B': {'m_bel', 'begovaya', 'testovskaya', 'fili', 'slavyansky_bulvar', 'kuntsevskaya', 'rabochiy_poselok', 'setun', 'nemchinovka', 'skolkovo', 'bakovka', 'odintsovo'}
-    },
-    'mcd2': {
-        'A': {'nahabino', 'anikeevka', 'opalikha', 'krasnogorskaya', 'pavshino', 'penyagino', 'volokolamskaya', 'trikotazhnaya', 'tushinskaya', 'shchukinskaya', 'streshnevo', 'krasny_balties', 'grazhdanskaya', 'dmitrovskaya', 'marya_roshcha', 'rizhskaya'},
-        'B': {'ploshchad_trekh_vokzalov', 'm_kursk', 'moskva_tovarnaya', 'kalitniki', 'novokhokhlovskaya', 'tekstilshchiki', 'pechatniki', 'lyublino', 'depo_kursk', 'pererva', 'kuryanovo', 'moskvorechye', 'tsaritsyno', 'pokrovskoe', 'krasny_stroitel', 'bittsa', 'butovo', 'shcherbinka', 'ostafyevo', 'silikatnaya', 'podolsk'}
-    },
-    'mcd3': {
-        'A': {'zelenograd_krukovo', 'malino', 'firsanovskaya', 'shodnya', 'podrezkovo', 'novopodrezkovo', 'molzhaninovo', 'himki', 'levoberezhnaya', 'hovrino', 'grachyovskaya', 'mosselsmash', 'likhobory', 'petrovsko_razumovskaya', 'ostankino', 'mitkovo'},
-        'B': {'elektrozavodskaya', 'sortirovochnaya', 'aviamotornaya', 'andronovka', 'perovo', 'plyushchevo', 'veshnyaki', 'vykhino', 'kosino', 'ukhtomskaya', 'lyubertsy1', 'panki', 'tomilino', 'kraskovo', 'malakhovka', 'udelnaya', 'bykovo', 'ilyinskaya', 'otdykh', 'kratovo', 'eseninskaya', 'fabrichnaya', 'ramenskoye', 'ippodrom'}
-    },
-    'mcd4': {
-        'A': {'aprelevka', 'pobeda', 'krekshino', 'sanino', 'kokoshkino', 'tolstopaltsevo', 'lesnoy_gorodok', 'vnukovo', 'michurinets', 'peredelkino', 'solnechnaya', 'meshcherskaya', 'ochakovo', 'aminievskaya', 'matveevskaya', 'minskaya', 'poklonnaya', 'kutuzovskaya_4', 'testovskaya', 'm_bel', 'm_sav'},
-        'B': {'marya_roshcha', 'ploshchad_trekh_vokzalov', 'm_kursk', 'moskva_tovarnaya', 'nizhegorodskaya', 'chukhlinka', 'kuskovo', 'novogireevo', 'reutov', 'nikolskoe', 'saltykovskaya', 'kuchino', 'olgino', 'zheleznodorozhnaya'}
-    }
-}
-# -----------------------------------------------------------
 
 _NUM = r"\d+[а-яё]?"
 _PLATFORM_RE = re.compile(rf"({_NUM})\s*пл(?:атф)?\b|пл(?:атф)?\.?\s*({_NUM})\b", re.IGNORECASE)
@@ -108,10 +180,7 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
     now = datetime.now(MSK)
     now_time = now.time()
     wd = now.weekday()
-    
-    # ФИКС: Явное определение маски дней недели
-    # Так как worker.py сохраняет будние дни с маской Понедельника (1),
-    # мы должны искать по этой маске во все будние дни.
+
     if wd < 5:
         weekday_bit = 1    # Понедельник (бит 0) для Пн-Пт
     elif wd == 5:
@@ -134,19 +203,30 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
             ORDER BY departure
             LIMIT $4
             """,
-            station_id, now_time, weekday_bit, limit * 6,
+            station_id, now_time, weekday_bit, limit * 15,
         )
 
     if not rows:
         async with pool.acquire() as conn:
             exists = await conn.fetchval("SELECT 1 FROM schedules WHERE station_id = $1 LIMIT 1", station_id)
-        if not exists: return None
+        if not exists:
+            return None
         return {"station_id": station_id, "to_moscow": [], "from_moscow": []}
 
     to_moscow: list[dict] = []
     from_moscow: list[dict] = []
+    seen_trips: set[tuple] = set()
 
     for r in rows:
+        dep_iso = _combine_today_msk(r["departure"])
+        dep_time = dep_iso[11:16] if len(dep_iso) >= 16 else ""
+
+        # --- ДЕДУПЛИКАЦИЯ РЕЙСОВ ---
+        dedup_key = (str(r["train_number"] or r["thread_uid"]).strip(), dep_time)
+        if dedup_key in seen_trips:
+            continue
+        seen_trips.add(dedup_key)
+
         platform_num, track_num = _parse_platform(r["platform"])
 
         # --- УМНАЯ ЛОГИКА ОПРЕДЕЛЕНИЯ ТИПА И НАПРАВЛЕНИЯ ---
@@ -156,42 +236,38 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         train_type = r["train_type"]
         direction = r["direction"]
 
-        # 1. Определяем МЦД по маршруту (Лобня-Одинцово и т.д.)
-        route_set = frozenset((o_id, d_id))
-        mcd_line = MCD_ROUTES.get(route_set)
-
-        if mcd_line:
+        # 1. Цвет бейджа МЦД по точным конечным
+        if frozenset((o_id, d_id)) in MCD_TERMINALS:
             train_type = "mcd"
-            sides = MCD_SIDES[mcd_line]
+
+        # 2. Направление для всех сквозных поездов (в т.ч. Серпухов - Нахабино, Чехов - Волоколамск)
+        for sides in MCD_SIDES.values():
             if o_id in sides["A"] and d_id in sides["B"]:
                 direction = "to_moscow" if station_id in sides["A"] else "from_moscow"
+                break
             elif o_id in sides["B"] and d_id in sides["A"]:
                 direction = "to_moscow" if station_id in sides["B"] else "from_moscow"
+                break
 
-        # 2. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
+        # 3. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
         if "Домодедово" in r["destination"] or "Домодедово" in r["origin"]:
             num_str = str(r["train_number"]).strip()
             if num_str.startswith("7"):
                 train_type = "aeroexpress"
             else:
-                # Если номер не на 7 (например, 6ХХХ), значит это обычная электричка,
-                # даже если Яндекс ошибочно поставил ей тип aeroexpress
                 train_type = "local" if train_type == "aeroexpress" else train_type
 
-        # 3. Для остальных поездов проверяем наличие Москвы в маршруте
+        # 4. Для остальных поездов проверяем наличие Москвы в маршруте
         if "Москва" in r["destination"]:
             direction = "to_moscow"
         elif "Москва" in r["origin"]:
             direction = "from_moscow"
 
-        dep_iso = _combine_today_msk(r["departure"])
-        dep_time = dep_iso[11:16] if len(dep_iso) >= 16 else ""
         mins = max(0, int(round(r["minutes"])))
         origin_short = _short(r["origin"])
         dest_short = _short(r["destination"])
 
         item = {
-            # Поля для ScheduleBlock.tsx в мобильном приложении:
             "trip_id": r["thread_uid"],
             "train_number": r["train_number"],
             "train_type": train_type,
@@ -201,7 +277,6 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
             "minutes_until": mins,
             "platform_number": platform_num,
             "track_number": track_num,
-            # Совместимость с остальными модулями:
             "thread_uid": r["thread_uid"],
             "origin": origin_short,
             "destination": dest_short,
@@ -226,8 +301,6 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         "to_moscow": to_moscow,
         "from_moscow": from_moscow,
     }
-
-
 
 def _combine_today_msk(t) -> str:
     today = datetime.now(MSK).date()
