@@ -143,7 +143,7 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         if not exists: return None
         return {"station_id": station_id, "to_moscow": [], "from_moscow": []}
 
-        to_moscow: list[dict] = []
+    to_moscow: list[dict] = []
     from_moscow: list[dict] = []
 
     for r in rows:
