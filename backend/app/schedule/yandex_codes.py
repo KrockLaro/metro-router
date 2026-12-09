@@ -412,6 +412,7 @@ YANDEX_STATION_CODES: dict[str, str] = {
     "sanatornaya": "s9601864",
     "sanino": "s9874719",
     "savelovo": "s9603083",
+    "savyolovskaya": "s9601382",
     "sazonovo": "s9602041",
     "selyatino": "s9601383",
     "semhoz": "s9600724",

@@ -86,7 +86,7 @@ DIRECTIONS: dict[str, dict] = {
             "podsolnechnaya", "senezh", "golovkovo", "pokrovka", "frolovskoe",
             "streglovo", "klin", "yamuga", "reshetnikovo", "chernichnaya",
             "zavidovo", "moskovskoe_more", "redkino", "mezhevo", "kuzminka",
-            "chupriyanovka", "lazurnaya", "tver",
+            "chupriyanovka", "lazurnaya", "tver", "mitkovo",
             # ветка Конаково
             "puteprovodnaya", "konakovskiy_moh", "donhovka", "konakovo_gres",
         ],
@@ -151,7 +151,7 @@ DIRECTIONS: dict[str, dict] = {
     "gorkovskoye": {
         "name": "Горьковское",
         "stations": [
-            "m_kursk", "moskva_tovarnaya", "nizhegorodskaya", "chukhlinka",
+            "savyolovskaya", "m_kursk", "moskva_tovarnaya", "nizhegorodskaya", "chukhlinka",
             "kuskovo", "novogireevo", "reutov", "nikolskoe", "saltykovskaya",
             "kuchino", "olgino", "zheleznodorozhnaya", "chernoye", "zarya",
             "kupavna", "vishnyakovo", "elektrougli", "poselok_vorovskogo",

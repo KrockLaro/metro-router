@@ -344,7 +344,38 @@ export const STATIONS: Record<string, SchemaStation> = {
   // ══════════════════════════════════════════════════════════════
   // САВЁЛОВСКОЕ НАПРАВЛЕНИЕ
   // ══════════════════════════════════════════════════════════════
-  m_sav: S('m_sav', 'Москва Савёловская', -70, -125, ['sav', 'mcd1', 'mcd4'], 0, { expressStop: true, orientation: 'left' }),
+  m_sav: S('m_sav', 'Савёловский вокзал', -70, -125, ['sav', 'mcd1', 'mcd4'], 0, {
+    expressStop: true, isHubNode: true,
+    subStations: [
+      {
+        id: 'm_sav_vokzal',
+        name: 'Савёловский вокзал (МЦД-1)',
+        shortName: 'Москва-Сав.',
+        kind: 'railway',
+        description: 'Савёловское и Белорусское направления, МЦД-1 и Аэроэкспресс в Шереметьево',
+        scheduleStationId: 'm_sav',
+        facilities: {
+          wheelchair: 'full', ticketOffice: true, ticketMachines: true, turnstiles: true,
+          lifts: 1, escalators: 2, wc: true, waitingRoom: true, wifi: true,
+          parking: true, bikeRacks: false, luggageStorage: true, helpDesk: true, troikaPayment: true,
+        },
+      },
+      {
+        id: 'savyolovskaya',
+        name: 'Савёловская (МЦД-4)',
+        shortName: 'Савёловская',
+        kind: 'mcd',
+        description: 'МЦД-4, поезда Горьковского направления',
+        scheduleStationId: 'savyolovskaya',
+        facilities: {
+          wheelchair: 'full', ticketOffice: true, ticketMachines: true, turnstiles: false,
+          lifts: 2, escalators: 4, wc: false, waitingRoom: false, wifi: false,
+          parking: false, bikeRacks: true, luggageStorage: false, helpDesk: false, troikaPayment: true,
+        },
+      },
+    ],
+  }),
+
   timiryazevskaya: S('timiryazevskaya', 'Тимирязевская', -50, -135, 'sav', 1, { orientation: 'right' }),
   petrovsko_razumovskaya: S('petrovsko_razumovskaya', 'Петровско-Разумовская', -30, -145, ['sav', 'len', 'mcd3'], 1, { orientation: 'left' }),
   okruzhnaya: S('okruzhnaya', 'Окружная', -10, -165, ['sav', 'mcd1', 'sav_aero',], 2, { expressStop: true, orientation: 'right' }),

@@ -225,7 +225,6 @@ def _parse_platform(raw: str | None) -> tuple[str | None, str | None]:
 def _short(name: str) -> str:
     if not name:
         return ""
-    # Нормализуем пробелы и разные виды тире (-, –, —)
     norm = re.sub(r"\s+", " ", name).strip()
     norm_dash = re.sub(r"\s*[—–-]\s*", " — ", norm)
 
@@ -242,7 +241,9 @@ def _short(name: str) -> str:
         "тула (московский вокзал)":    "Тула Моск.",
         "аэропорт домодедово":          "Аэропорт Дмд.",
         "аэропорт шереметьево":         "Аэропорт Шер.",
+        "аэропорт шереметьево — юг":    "Шереметьево-Юж.",
         "аэропорт шереметьево — южный": "Шереметьево-Юж.",
+        "аэропорт шереметьево — северный терминал": "Шереметьево-Сев.",
         "аэропорт шереметьево — северный": "Шереметьево-Сев.",
         "аэропорт внуково":             "Аэропорт Внк.",
         "площадь трёх вокзалов (каланчёвская)": "Площадь 3-х вкз.",
@@ -259,10 +260,10 @@ def _short(name: str) -> str:
     if key in replacements:
         return replacements[key]
 
-    # Убираем любые уточнения в скобках: (Московский вокзал), (МЦД-4), (Каланчёвская) и т.д.
     cleaned = re.sub(r"\s*\([^)]*\)", "", norm).strip()
-    if cleaned.lower() in replacements:
-        return replacements[cleaned.lower()]
+    cleaned_dash = re.sub(r"\s*[—–-]\s*", " — ", cleaned)
+    if cleaned_dash.lower() in replacements:
+        return replacements[cleaned_dash.lower()]
     return cleaned
 
 async def upsert_schedule_rows(rows: list[dict]) -> int:

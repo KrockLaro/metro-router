@@ -161,6 +161,7 @@ _STATIONS = [
     ("m_bel",   "Москва Белорусская"),
     ("m_kiev",  "Москва Киевская"),
     ("m_sav",   "Москва Савёловская"),
+    ("savyolovskaya", "Савёловская"),
     ("m_len",   "Москва Ленинградская"),
     ("ploshchad_trekh_vokzalov", "Площадь Трёх Вокзалов"),
 
@@ -786,6 +787,9 @@ _VOKZAL_TRANSFERS = [
     ("m_len",  "ploshchad_trekh_vokzalov", 5),
     ("m_kaz",  "ploshchad_trekh_vokzalov", 5),
 
+    # ─── Савёловский вокзал и платформа Савёловская ───
+("m_sav", "savyolovskaya", 3),
+
     # ─── Рижская и Рижский вокзал ───
     ("rizhskaya", "m_riga", 5),
 
@@ -897,7 +901,7 @@ def build_moscow_network() -> RailNetwork:
         "tolstopaltsevo", "lesnoy_gorodok", "vnukovo", "michurinets",
         "peredelkino", "solnechnaya", "meshcherskaya", "ochakovo",
         "aminievskaya", "matveevskaya", "minskaya", "poklonnaya",
-        "kutuzovskaya_4", "testovskaya", "m_bel", "m_sav",
+        "kutuzovskaya_4", "testovskaya", "m_bel", "savyolovskaya",
         "marya_roshcha", "ploshchad_trekh_vokzalov", "m_kursk",
         "moskva_tovarnaya",
     ], times=3, kind="local")
