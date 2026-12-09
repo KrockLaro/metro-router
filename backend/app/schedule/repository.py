@@ -119,6 +119,48 @@ ORDERED_CORRIDORS: list[list[str]] = [
     ],
 ]
 
+# Строгие границы диаметров МЦД (только станции внутри МЦД, без дальнего пригорода!)
+MCD_ZONE_STATIONS: dict[str, set[str]] = {
+    "mcd1": {
+        "lobnya", "sheremetyevskaya", "hlebnikovo", "vodniki", "dolgoprudnaya",
+        "novodachnaya", "mark", "lianozovo", "beskudnikovo", "degunino",
+        "okruzhnaya", "timiryazevskaya", "m_sav", "m_bel", "begovaya",
+        "testovskaya", "fili", "slavyansky_bulvar", "kuntsevskaya",
+        "rabochiy_poselok", "setun", "nemchinovka", "skolkovo", "bakovka", "odintsovo",
+    },
+    "mcd2": {
+        "nahabino", "anikeevka", "opalikha", "krasnogorskaya", "pavshino",
+        "penyagino", "volokolamskaya", "trikotazhnaya", "tushinskaya",
+        "shchukinskaya", "streshnevo", "krasny_balties", "grazhdanskaya",
+        "dmitrovskaya", "marya_roshcha", "rizhskaya", "ploshchad_trekh_vokzalov",
+        "m_kursk", "moskva_tovarnaya", "kalitniki", "novokhokhlovskaya",
+        "tekstilshchiki", "pechatniki", "lyublino", "depo_kursk", "pererva",
+        "kuryanovo", "moskvorechye", "tsaritsyno", "pokrovskoe", "krasny_stroitel",
+        "bittsa", "butovo", "shcherbinka", "ostafyevo", "silikatnaya", "podolsk",
+    },
+    "mcd3": {
+        "zelenograd_krukovo", "malino", "firsanovskaya", "shodnya", "podrezkovo",
+        "novopodrezkovo", "molzhaninovo", "himki", "levoberezhnaya", "hovrino",
+        "grachyovskaya", "mosselsmash", "likhobory", "petrovsko_razumovskaya",
+        "ostankino", "mitkovo", "elektrozavodskaya", "sortirovochnaya",
+        "aviamotornaya", "andronovka", "perovo", "plyushchevo", "veshnyaki",
+        "vykhino", "kosino", "ukhtomskaya", "lyubertsy1", "panki", "tomilino",
+        "kraskovo", "malakhovka", "udelnaya", "bykovo", "ilyinskaya", "otdykh",
+        "kratovo", "eseninskaya", "fabrichnaya", "ramenskoye", "ippodrom",
+    },
+    "mcd4": {
+        "aprelevka", "pobeda", "krekshino", "sanino", "kokoshkino",
+        "tolstopaltsevo", "lesnoy_gorodok", "vnukovo", "michurinets",
+        "peredelkino", "solnechnaya", "meshcherskaya", "ochakovo", "aminievskaya",
+        "matveevskaya", "minskaya", "poklonnaya", "kutuzovskaya_4",
+        "testovskaya", "m_bel", "m_sav", "marya_roshcha",
+        "ploshchad_trekh_vokzalov", "m_kursk", "moskva_tovarnaya",
+        "nizhegorodskaya", "chukhlinka", "kuskovo", "novogireevo", "reutov",
+        "nikolskoe", "saltykovskaya", "kuchino", "olgino", "zheleznodorozhnaya",
+    },
+}
+
+
 ID_TO_STATION_NAME = {sid: name.lower().strip() for sid, name in _STATIONS}
 
 
@@ -194,11 +236,18 @@ def _short(name: str) -> str:
         "Тула (Московский вокзал)":    "Тула Моск.",
         "аэропорт Домодедово":          "Аэропорт Дмд.",
         "Аэропорт Домодедово":          "Аэропорт Дмд.",
-        "Площадь Трёх Вокзалов":        "Площадь 3-х вкз.",
+        "аэропорт Шереметьево":         "Аэропорт Шер.",
+        "Аэропорт Шереметьево":         "Аэропорт Шер.",
+        "Аэропорт Шереметьево — Южный": "Шереметьево-Юж.",
+        "Аэропорт Шереметьево — Северный": "Шереметьево-Сев",
+        "аэропорт Внуково":             "Аэропорт Внк.",
+        "Аэропорт Внуково":             "Аэропорт Внк.",
+        "Площадь Трёх Вокзалов (Каланчёвская)": "Площадь 3-х вкз.",
+        "Зеленоград-Крюково":           "Зеленоград",
+        "Нижегородская (МЦД-4)":        "Нижегородская"
     }
     if name in replacements:
         return replacements[name]
-    # Убираем длинные приписки в скобках вроде "(Курский вокзал)" или "(Московский вокзал)"
     return re.sub(r"\s*\([^)]*вокзал[^)]*\)", "", name).strip()
 
 
@@ -267,7 +316,6 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         dep_iso = _combine_today_msk(r["departure"])
         dep_time = dep_iso[11:16] if len(dep_iso) >= 16 else ""
 
-        # --- ДЕДУПЛИКАЦИЯ РЕЙСОВ ---
         dedup_key = (str(r["train_number"] or r["thread_uid"]).strip(), dep_time)
         if dedup_key in seen_trips:
             continue
@@ -275,35 +323,51 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
 
         platform_num, track_num = _parse_platform(r["platform"])
 
-        # --- УМНАЯ ЛОГИКА ОПРЕДЕЛЕНИЯ ТИПА И НАПРАВЛЕНИЯ ---
         o_id = _match_station_id(r["origin"])
         d_id = _match_station_id(r["destination"])
+        num_str = str(r["train_number"] or "").strip()
 
-        train_type = r["train_type"]
+        train_type = r["train_type"] or "local"
         direction = r["direction"]
 
-        # 1. Цвет бейджа МЦД по точным конечным
-        if frozenset((o_id, d_id)) in MCD_TERMINALS:
-            train_type = "mcd"
-
-        # 2. Направление по порядку станций (работает для всех сквозных и укороченных рейсов)
+        # 1. Направление по порядку станций (сквозные и укороченные рейсы)
         corridor_dir = _resolve_corridor_direction(station_id, r["origin"], r["destination"])
         if corridor_dir:
             direction = corridor_dir
 
-        # 3. ЖЕСТКАЯ ПРОВЕРКА АЭРОЭКСПРЕССА В ДОМОДЕДОВО
-        if "Домодедово" in r["destination"] or "Домодедово" in r["origin"]:
-            num_str = str(r["train_number"]).strip()
-            if num_str.startswith("7"):
-                train_type = "aeroexpress"
-            else:
-                train_type = "local" if train_type == "aeroexpress" else train_type
-
-        # 4. Для остальных поездов проверяем наличие Москвы в маршруте
         if "Москва" in r["destination"]:
             direction = "to_moscow"
         elif "Москва" in r["origin"]:
             direction = "from_moscow"
+
+        # 2. Аэроэкспрессы (высший приоритет)
+        is_domodedovo_airport = "Домодедово" in r["destination"] or "Домодедово" in r["origin"]
+        is_sheremetyevo = "Шереметьево" in r["destination"] or "Шереметьево" in r["origin"]
+        is_vnukovo_airport = any(
+            v in r["destination"] or v in r["origin"]
+            for v in ("Аэропорт Внуково", "аэропорт Внуково")
+        )
+
+        if is_sheremetyevo or is_vnukovo_airport:
+            train_type = "aeroexpress"
+        elif is_domodedovo_airport:
+            if num_str.startswith("7"):
+                train_type = "aeroexpress"
+            else:
+                train_type = "local" if train_type == "aeroexpress" else train_type
+        elif train_type == "aeroexpress":
+            train_type = "express" if num_str.startswith(("70", "71")) else "local"
+
+        # 3. Экспрессы (70XX, 71XX или тип express от Яндекса) — НЕ перетираем на МЦД
+        if train_type != "aeroexpress":
+            if train_type == "express" or num_str.startswith(("70", "71")):
+                train_type = "express"
+            # 4. МЦД — только если это НЕ экспресс и обе конечные внутри границ диаметра
+            elif o_id and d_id and o_id != d_id:
+                for zone_stations in MCD_ZONE_STATIONS.values():
+                    if o_id in zone_stations and d_id in zone_stations:
+                        train_type = "mcd"
+                        break
 
         mins = max(0, int(round(r["minutes"])))
         origin_short = _short(r["origin"])
@@ -343,6 +407,7 @@ async def get_upcoming_departures(station_id: str, limit: int = 3) -> dict | Non
         "to_moscow": to_moscow,
         "from_moscow": from_moscow,
     }
+
 
 def _combine_today_msk(t) -> str:
     today = datetime.now(MSK).date()

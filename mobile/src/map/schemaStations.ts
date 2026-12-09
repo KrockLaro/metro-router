@@ -392,8 +392,8 @@ export const STATIONS: Record<string, SchemaStation> = {
 
   // ─── Аэроэкспресс в Шереметьево ───
   sheremetyevo_junction: S('sheremetyevo_junction', 'Junction', 0, -340, [], 0, { isJunction: true }),
-  sheremetyevo_south: S('sheremetyevo_south', 'Шереметьево — Юг (D, E, F)', 40, -360, 'sav_aero', 3, { aeroexpress: true, orientation: 'top', isBranch: true, branchId: 'sheremetyevo' }),
-  sheremetyevo_north: S('sheremetyevo_north', 'Шереметьево — Север (B, C)', 60, -380, 'sav_aero', 3, { aeroexpress: true, orientation: 'bottom', isBranch: true, branchId: 'sheremetyevo' }),
+  sheremetyevo_south: S('sheremetyevo_south', 'Шереметьево — Юг (D, E, F)', 60, -380, 'sav_aero', 3, { aeroexpress: true, orientation: 'top', isBranch: true, branchId: 'sheremetyevo' }),
+  sheremetyevo_north: S('sheremetyevo_north', 'Шереметьево — Север (B, C)', 40, -360, 'sav_aero', 3, { aeroexpress: true, orientation: 'bottom', isBranch: true, branchId: 'sheremetyevo' }),
 
   // ══════════════════════════════════════════════════════════════
   // ЛЕНИНГРАДСКОЕ НАПРАВЛЕНИЕ

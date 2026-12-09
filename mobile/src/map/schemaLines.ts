@@ -169,7 +169,7 @@ export const LINES: SchemaLine[] = [
       'odintsovo', 'bakovka', 'skolkovo', 'nemchinovka', 'setun',
       'rabochiy_poselok', 'kuntsevskaya', 'slavyansky_bulvar', 'fili',
       'testovskaya', 'begovaya', 'm_bel', 'm_sav', 'okruzhnaya',
-      'lianozovo', 'sheremetyevo_junction', 'sheremetyevo_south', 'sheremetyevo_north',
+      'lianozovo', 'sheremetyevo_junction', 'sheremetyevo_north', 'sheremetyevo_south', 
     ],
   },
   // ══════════════════════════════════════════════════════════════
@@ -308,7 +308,7 @@ export const LINES: SchemaLine[] = [
       'shcherbinka', 'ostafyevo', 'silikatnaya', 'podolsk',
     ],
   },
-    // ══════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════
   // ЛЕНИНГРАДСКОЕ НАПРАВЛЕНИЕ
   // ══════════════════════════════════════════════════════════════
   {
@@ -520,7 +520,7 @@ export const LINES: SchemaLine[] = [
     path: ['lesnoy_gorodok', 'vnukovo_junction', 'aeroport_staraya', 'vnukovo_airport'],
   },
 
-    // ══════════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════════
   // МЦК — показываем только при активном маршруте
   // Путь замкнут: первый id === последний id — это сигнал для buildSegmentsPath
   // ══════════════════════════════════════════════════════════════

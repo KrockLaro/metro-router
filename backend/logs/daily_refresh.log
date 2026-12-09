@@ -25948,3 +25948,277 @@ AttributeError: 'tuple' object has no attribute 'isoformat'
 2026-12-08 20:34:18,350 | INFO    | daily_refresh | Отправка чанка 19 из 20 (5000 строк)...
 2026-12-08 20:34:18,861 | INFO    | daily_refresh | Отправка чанка 20 из 20 (2019 строк)...
 2026-12-08 20:34:19,063 | INFO    | daily_refresh | ✅ Процесс выгрузки успешно завершен!
+2026-12-08 20:51:45,111 | INFO    | daily_refresh | ======================================================================
+2026-12-08 20:51:45,112 | INFO    | daily_refresh | Начинаю выгрузку данных в облако Cloady (https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db)...
+2026-12-08 20:51:45,728 | INFO    | daily_refresh | Всего строк: 97019. Будет отправлено 20 чанков.
+2026-12-08 20:51:45,969 | INFO    | daily_refresh | Отправка чанка 1 из 20 (5000 строк)...
+2026-12-08 20:51:56,848 | INFO    | daily_refresh | Отправка чанка 2 из 20 (5000 строк)...
+2026-12-08 20:51:58,152 | INFO    | daily_refresh | Отправка чанка 3 из 20 (5000 строк)...
+2026-12-08 20:51:59,051 | INFO    | daily_refresh | Отправка чанка 4 из 20 (5000 строк)...
+2026-12-08 20:51:59,922 | INFO    | daily_refresh | Отправка чанка 5 из 20 (5000 строк)...
+2026-12-08 20:52:00,749 | INFO    | daily_refresh | Отправка чанка 6 из 20 (5000 строк)...
+2026-12-08 20:52:01,712 | INFO    | daily_refresh | Отправка чанка 7 из 20 (5000 строк)...
+2026-12-08 20:52:05,052 | INFO    | daily_refresh | Отправка чанка 8 из 20 (5000 строк)...
+2026-12-08 20:52:06,219 | INFO    | daily_refresh | Отправка чанка 9 из 20 (5000 строк)...
+2026-12-08 20:52:07,142 | INFO    | daily_refresh | Отправка чанка 10 из 20 (5000 строк)...
+2026-12-08 20:52:08,052 | INFO    | daily_refresh | Отправка чанка 11 из 20 (5000 строк)...
+2026-12-08 20:52:09,123 | INFO    | daily_refresh | Отправка чанка 12 из 20 (5000 строк)...
+2026-12-08 20:52:10,255 | INFO    | daily_refresh | Отправка чанка 13 из 20 (5000 строк)...
+2026-12-08 20:52:11,433 | INFO    | daily_refresh | Отправка чанка 14 из 20 (5000 строк)...
+2026-12-08 20:52:22,642 | INFO    | daily_refresh | Отправка чанка 15 из 20 (5000 строк)...
+2026-12-08 20:52:24,453 | INFO    | daily_refresh | Отправка чанка 16 из 20 (5000 строк)...
+2026-12-08 20:52:25,844 | INFO    | daily_refresh | Отправка чанка 17 из 20 (5000 строк)...
+2026-12-08 20:52:26,651 | INFO    | daily_refresh | Отправка чанка 18 из 20 (5000 строк)...
+2026-12-08 20:52:27,738 | INFO    | daily_refresh | Отправка чанка 19 из 20 (5000 строк)...
+2026-12-08 20:52:28,546 | INFO    | daily_refresh | Отправка чанка 20 из 20 (2019 строк)...
+2026-12-08 20:52:28,955 | INFO    | daily_refresh | ✅ Процесс выгрузки успешно завершен!
+2026-12-09 17:11:43,324 | INFO    | daily_refresh | ======================================================================
+2026-12-09 17:11:43,326 | INFO    | daily_refresh | Daily refresh запущен: 2026-12-09 17:11 МСК, Среда
+2026-12-09 17:11:43,329 | INFO    | daily_refresh | По ротации сегодня: ['leningradskoye']
+2026-12-09 17:11:43,631 | INFO    | daily_refresh | Направление 'Ленинградское' (leningradskoye): 43 станций, дни ['2026-12-14', '2026-12-12', '2026-12-13']
+2026-12-09 17:11:45,574 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=1/500
+2026-12-09 17:11:46,374 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=2/500
+2026-12-09 17:11:47,363 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=3/500
+2026-12-09 17:11:47,422 | INFO    | app.schedule.worker | Сохранено 151 рейсов для m_len (по 3 дням)
+2026-12-09 17:11:48,877 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=4/500
+2026-12-09 17:11:50,410 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=5/500
+2026-12-09 17:11:51,719 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=6/500
+2026-12-09 17:11:51,750 | INFO    | app.schedule.worker | Сохранено 419 рейсов для ostankino (по 3 дням)
+2026-12-09 17:11:53,307 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=7/500
+2026-12-09 17:11:53,947 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=8/500
+2026-12-09 17:11:54,699 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=9/500
+2026-12-09 17:11:54,699 | INFO    | app.schedule.worker | Сохранено 0 рейсов для petrovsko_razumovskaya (по 3 дням)
+2026-12-09 17:11:56,071 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=10/500
+2026-12-09 17:11:56,908 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=11/500
+2026-12-09 17:11:57,862 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=12/500
+2026-12-09 17:11:57,891 | INFO    | app.schedule.worker | Сохранено 417 рейсов для likhobory (по 3 дням)
+2026-12-09 17:11:59,242 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=13/500
+2026-12-09 17:12:00,156 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=14/500
+2026-12-09 17:12:01,101 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=15/500
+2026-12-09 17:12:01,128 | INFO    | app.schedule.worker | Сохранено 417 рейсов для mosselsmash (по 3 дням)
+2026-12-09 17:12:01,992 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=16/500
+2026-12-09 17:12:02,909 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=17/500
+2026-12-09 17:12:04,305 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=18/500
+2026-12-09 17:12:04,333 | INFO    | app.schedule.worker | Сохранено 416 рейсов для grachyovskaya (по 3 дням)
+2026-12-09 17:12:05,507 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=19/500
+2026-12-09 17:12:06,258 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=20/500
+2026-12-09 17:12:07,633 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=21/500
+2026-12-09 17:12:07,662 | INFO    | app.schedule.worker | Сохранено 416 рейсов для hovrino (по 3 дням)
+2026-12-09 17:12:08,580 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=22/500
+2026-12-09 17:12:09,130 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=23/500
+2026-12-09 17:12:09,857 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=24/500
+2026-12-09 17:12:09,871 | INFO    | app.schedule.worker | Сохранено 209 рейсов для levoberezhnaya (по 3 дням)
+2026-12-09 17:12:11,192 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=25/500
+2026-12-09 17:12:12,431 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=26/500
+2026-12-09 17:12:14,333 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=27/500
+2026-12-09 17:12:14,367 | INFO    | app.schedule.worker | Сохранено 522 рейсов для himki (по 3 дням)
+2026-12-09 17:12:15,061 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=28/500
+2026-12-09 17:12:16,131 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=29/500
+2026-12-09 17:12:16,871 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=30/500
+2026-12-09 17:12:16,898 | INFO    | app.schedule.worker | Сохранено 413 рейсов для molzhaninovo (по 3 дням)
+2026-12-09 17:12:17,786 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=31/500
+2026-12-09 17:12:18,680 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=32/500
+2026-12-09 17:12:20,202 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=33/500
+2026-12-09 17:12:20,233 | INFO    | app.schedule.worker | Сохранено 413 рейсов для novopodrezkovo (по 3 дням)
+2026-12-09 17:12:21,372 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=34/500
+2026-12-09 17:12:22,265 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=35/500
+2026-12-09 17:12:23,110 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=36/500
+2026-12-09 17:12:23,138 | INFO    | app.schedule.worker | Сохранено 413 рейсов для podrezkovo (по 3 дням)
+2026-12-09 17:12:24,577 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=37/500
+2026-12-09 17:12:26,280 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=38/500
+2026-12-09 17:12:27,863 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=39/500
+2026-12-09 17:12:27,895 | INFO    | app.schedule.worker | Сохранено 513 рейсов для shodnya (по 3 дням)
+2026-12-09 17:12:28,571 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=40/500
+2026-12-09 17:12:29,638 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=41/500
+2026-12-09 17:12:30,876 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=42/500
+2026-12-09 17:12:30,906 | INFO    | app.schedule.worker | Сохранено 406 рейсов для firsanovskaya (по 3 дням)
+2026-12-09 17:12:31,336 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=43/500
+2026-12-09 17:12:31,922 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=44/500
+2026-12-09 17:12:32,515 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=45/500
+2026-12-09 17:12:32,518 | INFO    | app.schedule.worker | Сохранено 11 рейсов для malino (по 3 дням)
+2026-12-09 17:12:33,712 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=46/500
+2026-12-09 17:12:35,080 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=47/500
+2026-12-09 17:12:36,410 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=48/500
+2026-12-09 17:12:36,442 | INFO    | app.schedule.worker | Сохранено 345 рейсов для zelenograd_krukovo (по 3 дням)
+2026-12-09 17:12:37,121 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=49/500
+2026-12-09 17:12:37,872 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=50/500
+2026-12-09 17:12:38,464 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=51/500
+2026-12-09 17:12:38,473 | INFO    | app.schedule.worker | Сохранено 96 рейсов для alabushevo (по 3 дням)
+2026-12-09 17:12:39,130 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=52/500
+2026-12-09 17:12:39,576 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=53/500
+2026-12-09 17:12:40,144 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=54/500
+2026-12-09 17:12:40,152 | INFO    | app.schedule.worker | Сохранено 76 рейсов для radishchevo (по 3 дням)
+2026-12-09 17:12:40,781 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=55/500
+2026-12-09 17:12:41,209 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=56/500
+2026-12-09 17:12:41,797 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=57/500
+2026-12-09 17:12:41,825 | INFO    | app.schedule.worker | Сохранено 10 рейсов для povarovka (по 3 дням)
+2026-12-09 17:12:42,468 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=58/500
+2026-12-09 17:12:43,176 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=59/500
+2026-12-09 17:12:43,829 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=60/500
+2026-12-09 17:12:43,840 | INFO    | app.schedule.worker | Сохранено 142 рейсов для povarovo1 (по 3 дням)
+2026-12-09 17:12:44,392 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=61/500
+2026-12-09 17:12:44,918 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=62/500
+2026-12-09 17:12:45,706 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=63/500
+2026-12-09 17:12:45,870 | INFO    | app.schedule.worker | Сохранено 89 рейсов для beryozki_dachnye (по 3 дням)
+2026-12-09 17:12:46,744 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=64/500
+2026-12-09 17:12:47,420 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=65/500
+2026-12-09 17:12:48,040 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=66/500
+2026-12-09 17:12:48,066 | INFO    | app.schedule.worker | Сохранено 151 рейсов для podsolnechnaya (по 3 дням)
+2026-12-09 17:12:48,451 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=67/500
+2026-12-09 17:12:48,870 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=68/500
+2026-12-09 17:12:49,492 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=69/500
+2026-12-09 17:12:49,549 | INFO    | app.schedule.worker | Сохранено 65 рейсов для senezh (по 3 дням)
+2026-12-09 17:12:50,166 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=70/500
+2026-12-09 17:12:50,819 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=71/500
+2026-12-09 17:12:51,465 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=72/500
+2026-12-09 17:12:51,472 | INFO    | app.schedule.worker | Сохранено 63 рейсов для golovkovo (по 3 дням)
+2026-12-09 17:12:51,862 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=73/500
+2026-12-09 17:12:52,300 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=74/500
+2026-12-09 17:12:52,883 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=75/500
+2026-12-09 17:12:52,906 | INFO    | app.schedule.worker | Сохранено 89 рейсов для pokrovka (по 3 дням)
+2026-12-09 17:12:53,517 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=76/500
+2026-12-09 17:12:54,104 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=77/500
+2026-12-09 17:12:54,643 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=78/500
+2026-12-09 17:12:54,649 | INFO    | app.schedule.worker | Сохранено 66 рейсов для frolovskoe (по 3 дням)
+2026-12-09 17:12:55,284 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=79/500
+2026-12-09 17:12:55,887 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=80/500
+2026-12-09 17:12:56,436 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=81/500
+2026-12-09 17:12:56,441 | INFO    | app.schedule.worker | Сохранено 60 рейсов для streglovo (по 3 дням)
+2026-12-09 17:12:57,013 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=82/500
+2026-12-09 17:12:57,633 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=83/500
+2026-12-09 17:12:58,922 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=84/500
+2026-12-09 17:12:58,931 | INFO    | app.schedule.worker | Сохранено 118 рейсов для klin (по 3 дням)
+2026-12-09 17:12:59,291 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=85/500
+2026-12-09 17:12:59,905 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=86/500
+2026-12-09 17:13:00,348 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=87/500
+2026-12-09 17:13:00,352 | INFO    | app.schedule.worker | Сохранено 41 рейсов для yamuga (по 3 дням)
+2026-12-09 17:13:00,759 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=88/500
+2026-12-09 17:13:01,275 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=89/500
+2026-12-09 17:13:02,009 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=90/500
+2026-12-09 17:13:02,016 | INFO    | app.schedule.worker | Сохранено 83 рейсов для reshetnikovo (по 3 дням)
+2026-12-09 17:13:02,540 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=91/500
+2026-12-09 17:13:03,105 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=92/500
+2026-12-09 17:13:03,668 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=93/500
+2026-12-09 17:13:03,671 | INFO    | app.schedule.worker | Сохранено 19 рейсов для chernichnaya (по 3 дням)
+2026-12-09 17:13:04,310 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=94/500
+2026-12-09 17:13:04,831 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=95/500
+2026-12-09 17:13:05,328 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=96/500
+2026-12-09 17:13:05,356 | INFO    | app.schedule.worker | Сохранено 55 рейсов для zavidovo (по 3 дням)
+2026-12-09 17:13:05,761 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=97/500
+2026-12-09 17:13:06,297 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=98/500
+2026-12-09 17:13:06,856 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=99/500
+2026-12-09 17:13:06,859 | INFO    | app.schedule.worker | Сохранено 20 рейсов для moskovskoe_more (по 3 дням)
+2026-12-09 17:13:07,430 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=100/500
+2026-12-09 17:13:08,100 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=101/500
+2026-12-09 17:13:08,756 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=102/500
+2026-12-09 17:13:08,762 | INFO    | app.schedule.worker | Сохранено 55 рейсов для redkino (по 3 дням)
+2026-12-09 17:13:09,309 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=103/500
+2026-12-09 17:13:09,796 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=104/500
+2026-12-09 17:13:10,319 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=105/500
+2026-12-09 17:13:10,323 | INFO    | app.schedule.worker | Сохранено 20 рейсов для mezhevo (по 3 дням)
+2026-12-09 17:13:10,720 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=106/500
+2026-12-09 17:13:11,258 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=107/500
+2026-12-09 17:13:11,801 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=108/500
+2026-12-09 17:13:11,804 | INFO    | app.schedule.worker | Сохранено 20 рейсов для kuzminka (по 3 дням)
+2026-12-09 17:13:12,308 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=109/500
+2026-12-09 17:13:12,675 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=110/500
+2026-12-09 17:13:13,187 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=111/500
+2026-12-09 17:13:13,195 | INFO    | app.schedule.worker | Сохранено 27 рейсов для chupriyanovka (по 3 дням)
+2026-12-09 17:13:13,580 | ERROR   | app.schedule.yandex_client | Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:13,580 | ERROR   | app.schedule.worker | Ошибка фетча lazurnaya на 2026-12-14 — пропускаю день
+Traceback (most recent call last):
+  File "C:\Users\user\metro-router\backend\app\schedule\worker.py", line 217, in fetch_one_station_multi_day
+    payload = await fetch_station_schedule(yandex_code, on_date)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\metro-router\backend\app\schedule\yandex_client.py", line 103, in fetch_station_schedule
+    raise YandexHTTPError(r.status_code, yandex_code)
+app.schedule.yandex_client.YandexHTTPError: Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:13,872 | ERROR   | app.schedule.yandex_client | Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:13,872 | ERROR   | app.schedule.worker | Ошибка фетча lazurnaya на 2026-12-12 — пропускаю день
+Traceback (most recent call last):
+  File "C:\Users\user\metro-router\backend\app\schedule\worker.py", line 217, in fetch_one_station_multi_day
+    payload = await fetch_station_schedule(yandex_code, on_date)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\metro-router\backend\app\schedule\yandex_client.py", line 103, in fetch_station_schedule
+    raise YandexHTTPError(r.status_code, yandex_code)
+app.schedule.yandex_client.YandexHTTPError: Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:14,225 | ERROR   | app.schedule.yandex_client | Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:14,226 | ERROR   | app.schedule.worker | Ошибка фетча lazurnaya на 2026-12-13 — пропускаю день
+Traceback (most recent call last):
+  File "C:\Users\user\metro-router\backend\app\schedule\worker.py", line 217, in fetch_one_station_multi_day
+    payload = await fetch_station_schedule(yandex_code, on_date)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\metro-router\backend\app\schedule\yandex_client.py", line 103, in fetch_station_schedule
+    raise YandexHTTPError(r.status_code, yandex_code)
+app.schedule.yandex_client.YandexHTTPError: Yandex Rasp вернул HTTP 404 для станции s9603790
+2026-12-09 17:13:14,227 | INFO    | app.schedule.worker | Сохранено 0 рейсов для lazurnaya (по 3 дням)
+2026-12-09 17:13:14,689 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=112/500
+2026-12-09 17:13:15,431 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=113/500
+2026-12-09 17:13:16,026 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=114/500
+2026-12-09 17:13:16,031 | INFO    | app.schedule.worker | Сохранено 48 рейсов для tver (по 3 дням)
+2026-12-09 17:13:16,592 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=115/500
+2026-12-09 17:13:17,113 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=116/500
+2026-12-09 17:13:17,445 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=117/500
+2026-12-09 17:13:17,453 | INFO    | app.schedule.worker | Сохранено 26 рейсов для puteprovodnaya (по 3 дням)
+2026-12-09 17:13:18,028 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=118/500
+2026-12-09 17:13:18,518 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=119/500
+2026-12-09 17:13:19,016 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=120/500
+2026-12-09 17:13:19,021 | INFO    | app.schedule.worker | Сохранено 26 рейсов для konakovskiy_moh (по 3 дням)
+2026-12-09 17:13:19,621 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=121/500
+2026-12-09 17:13:20,154 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=122/500
+2026-12-09 17:13:20,683 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=123/500
+2026-12-09 17:13:20,686 | INFO    | app.schedule.worker | Сохранено 24 рейсов для donhovka (по 3 дням)
+2026-12-09 17:13:21,190 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=124/500
+2026-12-09 17:13:21,590 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=125/500
+2026-12-09 17:13:22,170 | INFO    | app.schedule.yandex_client | Yandex Rasp OK, today used=126/500
+2026-12-09 17:13:22,172 | INFO    | app.schedule.worker | Сохранено 13 рейсов для konakovo_gres (по 3 дням)
+2026-12-09 17:13:22,173 | INFO    | daily_refresh | Направление 'leningradskoye': всего 6983 рейсов
+2026-12-09 17:13:22,174 | INFO    | daily_refresh | ======================================================================
+2026-12-09 17:13:22,174 | INFO    | daily_refresh | Начинаю выгрузку данных в облако Cloady (https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db)...
+2026-12-09 17:13:22,892 | INFO    | daily_refresh | Всего строк: 97245. Будет отправлено 20 чанков.
+2026-12-09 17:13:23,109 | INFO    | daily_refresh | Отправка чанка 1 из 20 (5000 строк)...
+2026-12-09 17:13:29,600 | INFO    | daily_refresh | Отправка чанка 2 из 20 (5000 строк)...
+2026-12-09 17:13:33,398 | INFO    | daily_refresh | Отправка чанка 3 из 20 (5000 строк)...
+2026-12-09 17:13:37,314 | INFO    | daily_refresh | Отправка чанка 4 из 20 (5000 строк)...
+2026-12-09 17:13:42,292 | INFO    | daily_refresh | Отправка чанка 5 из 20 (5000 строк)...
+2026-12-09 17:13:47,763 | INFO    | daily_refresh | Отправка чанка 6 из 20 (5000 строк)...
+2026-12-09 17:13:52,780 | INFO    | daily_refresh | Отправка чанка 7 из 20 (5000 строк)...
+2026-12-09 17:13:56,706 | INFO    | daily_refresh | Отправка чанка 8 из 20 (5000 строк)...
+2026-12-09 17:14:01,277 | INFO    | daily_refresh | Отправка чанка 9 из 20 (5000 строк)...
+2026-12-09 17:14:05,094 | INFO    | daily_refresh | Отправка чанка 10 из 20 (5000 строк)...
+2026-12-09 17:14:09,060 | INFO    | daily_refresh | Отправка чанка 11 из 20 (5000 строк)...
+2026-12-09 17:14:12,607 | INFO    | daily_refresh | Отправка чанка 12 из 20 (5000 строк)...
+2026-12-09 17:14:18,791 | INFO    | daily_refresh | Отправка чанка 13 из 20 (5000 строк)...
+2026-12-09 17:14:22,179 | INFO    | daily_refresh | Отправка чанка 14 из 20 (5000 строк)...
+2026-12-09 17:14:25,526 | INFO    | daily_refresh | Отправка чанка 15 из 20 (5000 строк)...
+2026-12-09 17:14:29,833 | INFO    | daily_refresh | Отправка чанка 16 из 20 (5000 строк)...
+2026-12-09 17:14:34,129 | INFO    | daily_refresh | Отправка чанка 17 из 20 (5000 строк)...
+2026-12-09 17:14:37,510 | INFO    | daily_refresh | Отправка чанка 18 из 20 (5000 строк)...
+2026-12-09 17:14:41,510 | INFO    | daily_refresh | Отправка чанка 19 из 20 (5000 строк)...
+2026-12-09 17:14:44,885 | INFO    | daily_refresh | Отправка чанка 20 из 20 (2245 строк)...
+2026-12-09 17:14:45,877 | INFO    | daily_refresh | ✅ Процесс выгрузки успешно завершен!
+2026-12-09 17:14:45,970 | INFO    | daily_refresh | Daily refresh завершён: 2026-12-09 17:14 МСК, 182.6 сек, всего 6983 рейсов, квота 126/500
+2026-12-09 18:16:15,111 | INFO    | daily_refresh | ======================================================================
+2026-12-09 18:16:15,112 | INFO    | daily_refresh | Начинаю выгрузку данных в облако Cloady (https://metro-router-jvph1z18-krocklaro.cloady.io/admin/sync-db)...
+2026-12-09 18:16:15,740 | INFO    | daily_refresh | Всего строк: 97245. Будет отправлено 20 чанков.
+2026-12-09 18:16:15,979 | INFO    | daily_refresh | Отправка чанка 1 из 20 (5000 строк)...
+2026-12-09 18:16:17,660 | INFO    | daily_refresh | Отправка чанка 2 из 20 (5000 строк)...
+2026-12-09 18:16:18,205 | INFO    | daily_refresh | Отправка чанка 3 из 20 (5000 строк)...
+2026-12-09 18:16:19,230 | INFO    | daily_refresh | Отправка чанка 4 из 20 (5000 строк)...
+2026-12-09 18:16:22,719 | INFO    | daily_refresh | Отправка чанка 5 из 20 (5000 строк)...
+2026-12-09 18:16:28,507 | INFO    | daily_refresh | Отправка чанка 6 из 20 (5000 строк)...
+2026-12-09 18:16:33,982 | INFO    | daily_refresh | Отправка чанка 7 из 20 (5000 строк)...
+2026-12-09 18:16:38,102 | INFO    | daily_refresh | Отправка чанка 8 из 20 (5000 строк)...
+2026-12-09 18:16:45,220 | INFO    | daily_refresh | Отправка чанка 9 из 20 (5000 строк)...
+2026-12-09 18:16:50,497 | INFO    | daily_refresh | Отправка чанка 10 из 20 (5000 строк)...
+2026-12-09 18:16:57,805 | INFO    | daily_refresh | Отправка чанка 11 из 20 (5000 строк)...
+2026-12-09 18:17:04,475 | INFO    | daily_refresh | Отправка чанка 12 из 20 (5000 строк)...
+2026-12-09 18:17:11,421 | INFO    | daily_refresh | Отправка чанка 13 из 20 (5000 строк)...
+2026-12-09 18:17:15,891 | INFO    | daily_refresh | Отправка чанка 14 из 20 (5000 строк)...
+2026-12-09 18:17:20,121 | INFO    | daily_refresh | Отправка чанка 15 из 20 (5000 строк)...
+2026-12-09 18:17:23,688 | INFO    | daily_refresh | Отправка чанка 16 из 20 (5000 строк)...
+2026-12-09 18:17:28,609 | INFO    | daily_refresh | Отправка чанка 17 из 20 (5000 строк)...
+2026-12-09 18:17:35,386 | INFO    | daily_refresh | Отправка чанка 18 из 20 (5000 строк)...
+2026-12-09 18:17:42,619 | INFO    | daily_refresh | Отправка чанка 19 из 20 (5000 строк)...
+2026-12-09 18:17:46,700 | INFO    | daily_refresh | Отправка чанка 20 из 20 (2245 строк)...
+2026-12-09 18:17:50,506 | INFO    | daily_refresh | ✅ Процесс выгрузки успешно завершен!
